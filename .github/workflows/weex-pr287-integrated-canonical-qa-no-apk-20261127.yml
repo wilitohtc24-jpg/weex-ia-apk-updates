@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 349caf4662b677680326efed75945a4e7bbedc33
+      SOURCE_SHA: 16bd97e2a39271d7747f5eaccc6304229d21e2a1
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 349caf4662b677680326efed75945a4e7bbedc33
+          ref: 16bd97e2a39271d7747f5eaccc6304229d21e2a1
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -49,6 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollectorTest.kt)" = 43c4e5c53a1a1a3e4ee1015e2b8aea698ea8d7e5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OwnerIndependentStandbyTest.kt)" = 82a1d8b8ca3a4e196c51c639730c58902c6144c7
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OwnerSingleSlotPolicy.kt)" = ee922a83f20489607e9663322bf72a398efe7cde
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicyTest.kt)" = 4f7d5502aad5fd9051eb90c5394e2b3bcb0a884a
@@ -58,7 +59,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollectorTest.kt)" = c023b373c146ff6fe623c59759645a883024bf9a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollector.kt)" = 1ca5bce7d49087991491e7cd7a1ec4ea9a208ea8
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalCredentialDraftTest.kt)" = b82adf5682720ccc27566109d5b3f0e832651823
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraftStore.kt)" = 405193f69745e643efa7f4af9eae1b2b090d6688
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraftStore.kt)" = a420228cb20c0a95ac48774ec61c61eac727c53a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraft.kt)" = 2b662cdb6c477fc78e26a161cc9c0fee7de00982
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAccountDailyLedgerPolicyTest.kt)" = 6ac508c8e0460da8e1811320393ba3790055011b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAccountDailyLedgerIngestion.kt)" = 32409af71c9b5b999a69a780f4d5cbe5c4210bbf
@@ -66,7 +67,7 @@ jobs:
           test "$(git hash-object ci/smoke/real_order_scope/RealOrderScopeSmoke.kt)" = 8a24a8f1195114251469205be025a6d27cb20436
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPortfolioOrderScopeTest.kt)" = 74c421e322dafea1dc0f285492fedf421849abf1
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPortfolioOrderScope.kt)" = d55b57966e892bfebd40b59854cc20b2082e57f7
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt)" = 84649bb1e7375e4c0e093f5eb3b10a39d7da8704
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt)" = 7af1777b9b3e092299442760cbf16150a2d03c7d
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalPendingRecordTest.kt)" = 3130f016d3aec4f7eee205a22a71ae6ec33c6491
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalPendingRecord.kt)" = 990cbbc4edc78b71c4a05ada1b3bf57b5435414d
           test "$(git hash-object ci/test_real_live_margin_authority_v1.py)" = 78278978eee88e787476e3e7f0e1b0037e88c0de
@@ -96,7 +97,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RiskEngine.kt)" = 9c7bca40c227a2eeac499a995aeddf37d9297b92
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = f0d18c8a94730704687de6f856dd6d863b1bbcd0
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopTransaction.kt)" = 118ed81316217ab24319b676b42cb14522849619
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt)" = 5de4dc4c04ec59d2e269188c739fd4ec25563390
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt)" = c3c14b1f47988fd1e163e35bb3fd73805c242f6c
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/CryptoFullAvailableOrRejectTest.kt)" = 10f293728ffa0c366c2fc7a384d0cc136a24c572
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealEntrySearchNextPolicy.kt)" = 81051443e1480d21bc6949d4e019308408837287
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealEntrySearchNextPolicyTest.kt)" = dfe8b1490eda3e367e5df5d5614523cfc363c096
@@ -367,6 +368,9 @@ jobs:
           grep -Fq 'A26_PAIRED_EXACT_STUDY_FENCE_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'exactStudyCannotEscapePublicationInvalidationOrExpiryDuringCalculation' app/src/test/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollectorTest.kt
           grep -Fq 'twoCollectedPositionsCanStudyThirdWithoutOmittingEitherStop' app/src/test/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollectorTest.kt
+          grep -Fq 'A27_EXACT_TREASURY_HISTORY_SCOPE_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt
+          grep -Fq 'WithdrawalCredentialDraftStore.queryExactHistory(context,it)' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt
+          grep -Fq 'exactTreasuryScopeDoesNotCreateTransportForMissingOrForeignKey' app/src/test/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollectorTest.kt
           echo PR287_POSTFLIGHT_A26_SHARED_STOP_RISK
           grep -Fq 'fun estimatedOpenStopRiskCash(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SimulationExecutionCostModel.kt
           test "$(grep -Fc 'SimulationExecutionCostModel.estimatedOpenStopRiskCash(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/PaperTradingEngine.kt)" = 3

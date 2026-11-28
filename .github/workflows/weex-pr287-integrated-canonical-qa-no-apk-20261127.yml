@@ -271,7 +271,9 @@ jobs:
           test "$(grep -Fc 'SeparatedRiskOrdinaryOrderPolicy.noPossibleEntry(reads.signedOrdinaryOrders(),' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollector.kt)" = 2
           grep -Fq 'A26_SEPARATED_RISK_BACKGROUND_RUNTIME_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
           grep -Fq 'realSeparatedRisk.schedule(credentials,api.authenticatedAccountProofSha256(),' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
-          grep -Fq 'realSeparatedRisk.diagnostic(api.authenticatedAccountProofSha256(),' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
+          grep -Fq 'realSeparatedRisk.diagnostic(credentials,api.authenticatedAccountProofSha256(),' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
+          grep -Fq 'credentialFence.matches(credentials)' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
+          grep -Fq 'if(!stillPublished(snapshot,credentials))return ""' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'fun studyMixedOpenRisk(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt
           grep -Fq 'return (a+b).takeIf{it.isFinite()&&it>=0.0}' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt
           grep -Fq 'fun studySeparatedOpenRisk(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt

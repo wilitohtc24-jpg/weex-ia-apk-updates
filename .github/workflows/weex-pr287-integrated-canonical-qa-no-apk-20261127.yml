@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 57f11253e663418dff8975cdea481f4c9aeb7c6c
+      SOURCE_SHA: e1b37f894e7a6d121eecc5000f0993fb4447d7a1
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 57f11253e663418dff8975cdea481f4c9aeb7c6c
+          ref: e1b37f894e7a6d121eecc5000f0993fb4447d7a1
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -101,7 +101,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/CryptoFullAvailableOrRejectTest.kt)" = 10f293728ffa0c366c2fc7a384d0cc136a24c572
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealEntrySearchNextPolicy.kt)" = 81051443e1480d21bc6949d4e019308408837287
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealEntrySearchNextPolicyTest.kt)" = dfe8b1490eda3e367e5df5d5614523cfc363c096
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt)" = de5b9d3790a1906bb922dd73b69d75f5fb16b81d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt)" = f25de5e387da1df86218c429ceff48b87001dcbd
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedLiquidationReadOnlyCollector.kt)" = 9d66a6ed560453a29a13559e04db74eec6717f10
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealStandbyStudyPolicyTest.kt)" = 27b2b407160023381f845d28e572338cfbca6ae5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt)" = d196b18009c762cbe1fe1b876442f62f46f399f1
@@ -113,7 +113,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPositionOriginResolver.kt)" = 122a469d3caf6f059c6e7a8bc3affc540c9e5633
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPositionOriginPolicy.kt)" = 6ff2f65bb80ab68db68a16aaf5e4e44d20ab6859
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedUniqueBotPositionCandidatePolicyTest.kt)" = e15b21622c7b475ab0d06c133f32aff0192408c4
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicyTest.kt)" = b4791c9825bd9ffeba6de9f9a5eaf7f7ad34c36d
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicyTest.kt)" = d51ac4b7cfd472b382359c11ba61481d191ae1de
           test "$(git hash-object ci/patch_risk_capped_substantial_sizing_v1.py)" = a085113588198fbfcfcbfe84ce01e0fedff40428
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedEvidenceStudyPolicyTest.kt)" = c27ba34e73edf17fc354989fd867e0d9359eb272
           test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = dcad7733e6d349b9b15463746df360813e79d0fa
@@ -375,6 +375,8 @@ jobs:
           grep -Fq 'A27_SETUP_UI_INVALIDATION_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt
           grep -Fq 'destinationLoaded&&draftLoaded&&!savingDestination&&!savingDraft&&!loading&&!expanded&&' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt
           grep -Fq 'invalidateSetupStudy();amount=it.take(32)' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt
+          grep -Fq 'A26_RESIDUAL_EXACT_LOT_SIZING_STUDY_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt
+          grep -Fq 'residualLotStudyUsesLargestFeasibleLotWithoutSplittingHypotheticalSlots' app/src/test/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicyTest.kt
           echo PR287_POSTFLIGHT_A26_SHARED_STOP_RISK
           grep -Fq 'fun estimatedOpenStopRiskCash(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SimulationExecutionCostModel.kt
           test "$(grep -Fc 'SimulationExecutionCostModel.estimatedOpenStopRiskCash(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/PaperTradingEngine.kt)" = 3

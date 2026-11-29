@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 5f80026b5874f1d61e073a88d73e2228aece6dfd
+      SOURCE_SHA: 4d20b7ca8f5162ff102cdcd5a1f73d058a135a09
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 5f80026b5874f1d61e073a88d73e2228aece6dfd
+          ref: 4d20b7ca8f5162ff102cdcd5a1f73d058a135a09
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -75,7 +75,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalPendingRecord.kt)" = 990cbbc4edc78b71c4a05ada1b3bf57b5435414d
           test "$(git hash-object ci/test_real_live_margin_authority_v1.py)" = 78278978eee88e787476e3e7f0e1b0037e88c0de
           test "$(git hash-object ci/real_live_margin_authority_proof_v1.py)" = 51e1f232a4e547c7ab20424c34dc6edf77362ae2
-          test "$(git hash-object ci/test_real_portfolio_timeframe_telemetry_wrapper_v1.py)" = 21316cb4936de019ffde12219b43158eb56309ad
+          test "$(git hash-object ci/test_real_portfolio_timeframe_telemetry_wrapper_v1.py)" = 798f2a966aef898f03c7c5eee72fd34fa0163c41
           test "$(git hash-object ci/patch_real_portfolio_timeframe_context.py)" = 927c9b198659ee6389bbda6d9ce46d73a8edcbc0
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PortfolioDiversificationTimeAlignmentTest.kt)" = cbf346fcc6af6109dce052718b8f536618d957ca
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PortfolioDiversification.kt)" = 79ba7dc38239f6cc669fe865866edc141e836f27
@@ -311,7 +311,7 @@ jobs:
           grep -Fq 'mayCancelExpiredFromDetail(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt
           grep -Fq 'expiredExactActiveDetailCanCancelButNeverReleaseWithoutTerminalProof' app/src/test/java/com/wilito/weexautotrader/RealPendingTerminalPolicyTest.kt
           grep -Fq 'A26_ADDITIONAL_DIRECTIONAL_DIVERSIFICATION_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
-          grep -Fq 'PortfolioDiversification.assessAdditional(realSelected.symbol,' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
+          grep -Fq 'PortfolioDiversification.assessClosedAdditional(realSelected.symbol,' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
           grep -Fq 'additionalExposureRequiresAllSynchronizedPositionContexts' app/src/test/java/com/wilito/weexautotrader/PortfolioDiversificationTimeAlignmentTest.kt
           grep -Fq 'A26_ONE_TO_ONE_RISK_EVIDENCE_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'riskEvidenceMustCoverEveryDistinctLivePositionExactlyOnce' app/src/test/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollectorTest.kt

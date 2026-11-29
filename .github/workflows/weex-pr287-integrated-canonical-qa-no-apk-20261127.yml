@@ -268,7 +268,9 @@ jobs:
           grep -Fq 'SequentialCapitalStudyPolicy.ownerCandidateLossCap(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt
           grep -Fq 'A26_STANDBY_PUBLIC_GEOMETRY_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt
           grep -Fq 'fun compareCapital(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt
-          grep -Fq 'RealStandbyStudyPolicy.compareCapital(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
+          grep -Fq 'fun compareEntryCapital(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt
+          grep -Fq 'existing.filter{it.interval in WeexResearchTimeframePolicy.entryTimeframes}' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt
+          grep -Fq 'RealStandbyStudyPolicy.compareEntryCapital(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'val wallet=reads.signedAccount()' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollector.kt
           grep -Fq 'RiskSettings().maxPortfolioRiskPct' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'fun remainingBudget(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/SequentialCapitalStudyPolicy.kt
@@ -361,7 +363,9 @@ jobs:
           grep -Fq 'choice.candidate.interval,standbyNow)' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/TraderService.kt
           grep -Fq 'staleAliasCannotEvictFreshAlternativeOrFillReserve' app/src/test/java/com/wilito/weexautotrader/OwnerIndependentStandbyTest.kt
           grep -Fq 'A26_REAL_STANDBY_SOURCE_BAR_FRESHNESS_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt
-          grep -Fq 'sourceClosedAt=closeAt' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt
+          grep -Fq 'sourceClosedAt=sourceClosedAt' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt
+          grep -Fq 'RealStandbyStudyPolicy.sourceCloseEpoch(' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt
+          grep -Fq 'sourceClosedAt!=null&&provisionalSignal.action' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt
           grep -Fq 'sourceClosedBarAgeLimitsShortTimeframeReserveEvenAfterFreshResearch' app/src/test/java/com/wilito/weexautotrader/RealStandbyStudyPolicyTest.kt
           grep -Fq 'A26_DIVERSIFIED_FINAL_ADDITIONAL_STUDY_V1' /tmp/weex-pr192-materialized-no-apk/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt
           grep -Fq 'diversifiedFinalStudyRequiresSameLiveRowsAndFreshAlignedContext' app/src/test/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollectorTest.kt

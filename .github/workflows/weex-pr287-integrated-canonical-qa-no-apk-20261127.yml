@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: f5956981ad795e83393de1b76dadcb5d70f8ca9e
+      SOURCE_SHA: 75939996f9d29979ff5231669d4b957f3e0fb5db
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: f5956981ad795e83393de1b76dadcb5d70f8ca9e
+          ref: 75939996f9d29979ff5231669d4b957f3e0fb5db
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -49,6 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_real_independent_research_v1.py)" = d81b8afc9cd44659d0c797b33c01006cacb4beac
           test "$(git hash-object ci/verify_real_crypto_fee_margin_v1.py)" = f43211b8e74c9821d4a724ae83653b90635d28f7
           test "$(git hash-object ci/verify_real_fee_risk_authority_modern_v2.py)" = 54f9c381e8cd77e047ff6a824f8835cbcfdfc504
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCryptoFeeAwareSizingPolicy.kt)" = c3f14e6c635f2761f31842be44730eb6489c0385

@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: da4e05dbc298fe4db9054872bb335eebeef03f54
+      SOURCE_SHA: 581ddde06bb5b643c90930d1e064bd5822ef8df1
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: da4e05dbc298fe4db9054872bb335eebeef03f54
+          ref: 581ddde06bb5b643c90930d1e064bd5822ef8df1
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -55,8 +55,8 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollectorTest.kt)" = 43c4e5c53a1a1a3e4ee1015e2b8aea698ea8d7e5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OwnerIndependentStandbyTest.kt)" = 82a1d8b8ca3a4e196c51c639730c58902c6144c7
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OwnerSingleSlotPolicy.kt)" = ee922a83f20489607e9663322bf72a398efe7cde
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicyTest.kt)" = 68d96b840a9d3cbdfc50eb607ed85ae5a0511d42
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicy.kt)" = f78fca7af4f3261cccd859861023d82124509173
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicyTest.kt)" = 87b2ec313e1412b5fa811b0a39252dd0cb3fa06e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicy.kt)" = 922a8f75bd08165dd6372f894f8be0b7309fb7b6
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalAccountComparisonPolicyTest.kt)" = d3fa37e840c50837229a06d7fbb4e9b80e004f30
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalAccountComparisonPolicy.kt)" = 344abe60fa755dcaf935fe2d13b54bb736e60900
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollectorTest.kt)" = c023b373c146ff6fe623c59759645a883024bf9a

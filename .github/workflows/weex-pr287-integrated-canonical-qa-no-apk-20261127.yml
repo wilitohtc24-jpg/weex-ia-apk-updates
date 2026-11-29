@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: a238edd432e37d10b848bbf785548bdcaeb4f908
+      SOURCE_SHA: b218bd071a091cee056131673ba78d9796933a1e
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: a238edd432e37d10b848bbf785548bdcaeb4f908
+          ref: b218bd071a091cee056131673ba78d9796933a1e
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -52,7 +52,7 @@ jobs:
           test "$(git hash-object ci/verify_real_crypto_fee_margin_v1.py)" = f43211b8e74c9821d4a724ae83653b90635d28f7
           test "$(git hash-object ci/verify_real_fee_risk_authority_modern_v2.py)" = 54f9c381e8cd77e047ff6a824f8835cbcfdfc504
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCryptoFeeAwareSizingPolicy.kt)" = c3f14e6c635f2761f31842be44730eb6489c0385
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollectorTest.kt)" = c366f746f8fb8222bb463081e9d65a397a7fee5d
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollectorTest.kt)" = ea516399085f4e94e57e51a262f3ea7945ed728c
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OwnerIndependentStandbyTest.kt)" = 82a1d8b8ca3a4e196c51c639730c58902c6144c7
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OwnerSingleSlotPolicy.kt)" = ee922a83f20489607e9663322bf72a398efe7cde
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalSetupStudyPolicyTest.kt)" = 87b2ec313e1412b5fa811b0a39252dd0cb3fa06e
@@ -60,9 +60,9 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalAccountComparisonPolicyTest.kt)" = d3fa37e840c50837229a06d7fbb4e9b80e004f30
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalAccountComparisonPolicy.kt)" = 344abe60fa755dcaf935fe2d13b54bb736e60900
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollectorTest.kt)" = c023b373c146ff6fe623c59759645a883024bf9a
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollector.kt)" = 5ec249e3f216aa1d55a694f3bc9f22ed87c76a68
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalQuotaReadOnlyCollector.kt)" = a2ed8c7f170a95002868d40f4b28ab94d0e3edec
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalCredentialDraftTest.kt)" = b82adf5682720ccc27566109d5b3f0e832651823
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraftStore.kt)" = 43e4c88bfe1ff3af676eef41eaf0a7d45e2dec9a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraftStore.kt)" = 1a5269311f4b75792f9d198902355b46981c677c
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalCredentialDraft.kt)" = 2b662cdb6c477fc78e26a161cc9c0fee7de00982
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAccountDailyLedgerPolicyTest.kt)" = 6ac508c8e0460da8e1811320393ba3790055011b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAccountDailyLedgerIngestion.kt)" = 32409af71c9b5b999a69a780f4d5cbe5c4210bbf
@@ -70,7 +70,7 @@ jobs:
           test "$(git hash-object ci/smoke/real_order_scope/RealOrderScopeSmoke.kt)" = 8a24a8f1195114251469205be025a6d27cb20436
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPortfolioOrderScopeTest.kt)" = 74c421e322dafea1dc0f285492fedf421849abf1
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPortfolioOrderScope.kt)" = d55b57966e892bfebd40b59854cc20b2082e57f7
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt)" = 065d2c7c2004fca7659353967b842ea417e63647
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalExactHistoryReadOnlyCollector.kt)" = 7ffd53dc6cdf8b7409e70e485758f9ac464e71aa
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WithdrawalPendingRecordTest.kt)" = 3130f016d3aec4f7eee205a22a71ae6ec33c6491
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalPendingRecord.kt)" = 990cbbc4edc78b71c4a05ada1b3bf57b5435414d
           test "$(git hash-object ci/test_real_live_margin_authority_v1.py)" = 78278978eee88e787476e3e7f0e1b0037e88c0de
@@ -100,7 +100,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RiskEngine.kt)" = 9c7bca40c227a2eeac499a995aeddf37d9297b92
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = f0d18c8a94730704687de6f856dd6d863b1bbcd0
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopTransaction.kt)" = 118ed81316217ab24319b676b42cb14522849619
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt)" = 5f98c2dcda58a7ca60b4015965dcb96198509573
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WithdrawalSetupDialog.kt)" = c4e9e948eaab492600d7975312914e6fe3866107
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/CryptoFullAvailableOrRejectTest.kt)" = 10f293728ffa0c366c2fc7a384d0cc136a24c572
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealEntrySearchNextPolicy.kt)" = 81051443e1480d21bc6949d4e019308408837287
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealEntrySearchNextPolicyTest.kt)" = dfe8b1490eda3e367e5df5d5614523cfc363c096

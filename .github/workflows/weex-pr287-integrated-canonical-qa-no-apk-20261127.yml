@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 84fbd2a4104ff5b524afb21431cf4a41e8010acd
+      SOURCE_SHA: 5f80026b5874f1d61e073a88d73e2228aece6dfd
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 84fbd2a4104ff5b524afb21431cf4a41e8010acd
+          ref: 5f80026b5874f1d61e073a88d73e2228aece6dfd
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -76,9 +76,9 @@ jobs:
           test "$(git hash-object ci/test_real_live_margin_authority_v1.py)" = 78278978eee88e787476e3e7f0e1b0037e88c0de
           test "$(git hash-object ci/real_live_margin_authority_proof_v1.py)" = 51e1f232a4e547c7ab20424c34dc6edf77362ae2
           test "$(git hash-object ci/test_real_portfolio_timeframe_telemetry_wrapper_v1.py)" = 21316cb4936de019ffde12219b43158eb56309ad
-          test "$(git hash-object ci/patch_real_portfolio_timeframe_context.py)" = 5fa2a975a16e8e5f58108c0e8609b010fb9bfabf
+          test "$(git hash-object ci/patch_real_portfolio_timeframe_context.py)" = 927c9b198659ee6389bbda6d9ce46d73a8edcbc0
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PortfolioDiversificationTimeAlignmentTest.kt)" = cbf346fcc6af6109dce052718b8f536618d957ca
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PortfolioDiversification.kt)" = 480d33a75b74c6795cb046c42ceacb11c9fa5b28
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PortfolioDiversification.kt)" = 79ba7dc38239f6cc669fe865866edc141e836f27
           test "$(git hash-object ci/verify_real_pending_reconcile_progress_v1.py)" = dda8e8016b21c506aec3c6591598bbeda7392176
           test "$(git hash-object ci/test_real_pending_sticky_ttl_v2.py)" = 0ab21e7044c385d1106b95e8cdbc77940d95a28b
           test "$(git hash-object ci/patch_final_real_entry_throughput_v1.py)" = ba76d57d7104a66e83e07b8f1ac5d5931ea24316
@@ -92,7 +92,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealEntryExecutionPolicy.kt)" = 76e04cfa99cdb39deb320e3e04fc4676dfd4478a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIDecisionEngine.kt)" = 68b0deeab0cf3c9a01ffac90acd9d2242fff94c9
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 7ce954e39948d6d281d41fbcff404fc1d534c32e
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = 08b6b838277eb3e693e000c095c19fffae3a8f53
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = 01e2b80a679fd0f13bbcbf5b2def9cfd9d08c3e2
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealDecisionPlanner.kt)" = b38078b9821b98623d37975fdbef04d392393e83
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/BootstrapExecutionPolicy.kt)" = 3fea509c529083d2bfd3f7d89e8c904a7ab6954c
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = f60650ca0993e0df93f2d6354ed5e898a321c8d7
@@ -109,7 +109,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealStandbyStudyPolicyTest.kt)" = 27b2b407160023381f845d28e572338cfbca6ae5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt)" = d196b18009c762cbe1fe1b876442f62f46f399f1
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealStandbyStudyPolicy.kt)" = 627cce01d89843e3b1cafc099f33e46a93be7108
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt)" = f82dca78c04388469ad400776e109ab613b3993d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskBackground.kt)" = d6b766e9ea43a711fee69501e7c6e523efcd3ad0
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollectorTest.kt)" = 574ce30d534521b17f3801e77bc9e379170c928e
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSeparatedPortfolioRiskCollector.kt)" = 390c8fa1072408e1a92d39577686ea9f3c51e5d9
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPositionOriginPolicyTest.kt)" = 4a482f6b6fab7628268fc8ae82615d141749c6b1

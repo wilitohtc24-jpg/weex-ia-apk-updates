@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git hash-object .circleci/config.yml)" = 526ef068749a56867cda550ee22f25adaa9c3ed5
-          test "$(git hash-object ci/patch_owner_experience_score_final_v1.py)" = e2895467e65aabb40eb3cd091ec31f1aac67c018
+          test "$(git hash-object ci/patch_owner_experience_score_final_v1.py)" = 250a8a7ba80242eb34af4d90159919293fac2ff7
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt)" = 4f6277dfb44222a98765024d2f0da52b08c08f8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveCloseExecutionPolicy.kt)" = 62889c51eb2ef91e5985ad7621025ef5c2ba2dc4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = c5b00ce1d4ca501d828e4b73666e177d002722e0

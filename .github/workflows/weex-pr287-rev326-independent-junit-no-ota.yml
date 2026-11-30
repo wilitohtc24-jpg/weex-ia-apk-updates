@@ -1,5 +1,5 @@
 # Immutable revision 326 independent canonical JUnit; no APK assembly, signing, WEEX, Neon or OTA.
-name: WEEX PR287 rev326 independent canonical JUnit NO OTA
+name: WEEX PR287 rev327 independent canonical JUnit NO OTA
 on:
   push:
     branches: [qa/weex-pr287-integrated-20261127]
@@ -18,12 +18,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-rev326-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit test; no release"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-rev327-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit test; no release"
   canonical-junit-independent:
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
-      SOURCE_SHA: edf3bc3b575f857eb42978fa3ddf43150846edc8
+      SOURCE_SHA: 09cf1182cd5099cc018b22c5ace2e0182b62e395
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       PYTHONDONTWRITEBYTECODE: "1"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: edf3bc3b575f857eb42978fa3ddf43150846edc8
+          ref: 09cf1182cd5099cc018b22c5ace2e0182b62e395
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           fetch-depth: 0
           persist-credentials: false
@@ -58,7 +58,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressPolicy.kt)" = 78c825694cac6b75ac6e03b8c1cb3ad3f2e5fd9a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressCard.kt)" = 58258601d5ef19ba8bc918a24f4044b9000232c5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = e74e9d3f4312359e553396982e5dad520e5e869d
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 33ef64d505ee8cf2cceada00cee0bd01a65fa92e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 0f6b6aa7a396fec38a937a7a54609dbcfdc65adc
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexDisplayTimeTest.kt)" = df8a0447ca8c669ea5cd403f476220d6c8d2ac63
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SupportReceiptPolicy.kt)" = 6cb049348688342c12434f8188b99ff8ee718e58
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalAccountArchive.kt)" = af94b6e712ef24ccfa3d5e2f03b18f5ce48b6664
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitCostPolicy.kt)" = f7b40cd35ad83c5cd4daf40791a4427e15554a81
@@ -210,7 +211,7 @@ jobs:
           grep -Fq 'nextRecoveryWindow(' "$FINAL/RealHistoricalAccountArchive.kt"
           test ! -e app/weex-ia-signing.jks
           test ! -e app/build/outputs/apk/release/app-release.apk
-          echo PR287_REV326_INDEPENDENT_CANONICAL_JUNIT_PASS_NO_APK_NO_OTA
+          echo PR287_REV327_INDEPENDENT_CANONICAL_JUNIT_PASS_NO_APK_NO_OTA
 
   report-junit-finish:
     if: ${{ always() }}
@@ -227,4 +228,4 @@ jobs:
         run: |
           state=failure
           if [ "$JUNIT_RESULT" = success ]; then state=success; fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-rev326-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit $JUNIT_RESULT; no release"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-rev327-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit $JUNIT_RESULT; no release"

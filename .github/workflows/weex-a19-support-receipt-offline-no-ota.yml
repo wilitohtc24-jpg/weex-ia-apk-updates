@@ -1,0 +1,47 @@
+name: WEEX A19 support receipt isolated mock tests NO OTA
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-a19-support-receipt-offline-no-ota.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: af5ce8b8a578ee0a8438b4df75118a9a5991d816
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source and isolated mock tests
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "af5ce8b8a578ee0a8438b4df75118a9a5991d816"
+          test "$(git hash-object backend/neon/gateway/core.mjs)" = 93184f58d9250be73dbc034d1187281a617b794b
+          test "$(git hash-object backend/neon/gateway/support-duplicate-receipt.test.mjs)" = e728531f94f726c1924fcf141492a3f4018128cb
+          node --check backend/neon/gateway/core.mjs
+          node --test backend/neon/gateway/support-duplicate-receipt.test.mjs
+          echo WEEX_A19_SUPPORT_RECEIPT_MOCK_PASS_NO_DEPLOY_NO_OTA
+  report:
+    if: ${{ always() }}
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.verify.result }}
+        run: |
+          state=failure
+          if [ "$RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/a19-support-receipt-mock -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="A19 mock $RESULT"

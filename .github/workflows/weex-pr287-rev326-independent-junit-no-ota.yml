@@ -1,0 +1,132 @@
+# Immutable revision 326 independent canonical JUnit; no APK assembly, signing, WEEX, Neon or OTA.
+name: WEEX PR287 rev326 independent canonical JUnit NO OTA
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-pr287-rev326-independent-junit-no-ota.yml
+permissions:
+  contents: read
+jobs:
+  report-junit-start:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose isolated QA run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-rev326-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit test; no release"
+  canonical-junit-independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    env:
+      SOURCE_SHA: edf3bc3b575f857eb42978fa3ddf43150846edc8
+      WEEX_ALLOW_DIRECT_PUBLISH: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+      WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
+      WEEX_QA_OWNER_INTEGRATION: "1"
+      WEEX_ART_QA_EXPORT_MATERIALIZED: "1"
+      WEEX_ART_QA_EXPORT_DIR: /tmp/weex-pr287-art-materialized
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false"
+    steps:
+      - name: Checkout immutable private source, no write credentials
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: edf3bc3b575f857eb42978fa3ddf43150846edc8
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: source
+      - name: Confirm source and preserve owner release separation
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object .circleci/config.yml)" = 526ef068749a56867cda550ee22f25adaa9c3ed5
+          test "$(git hash-object ci/patch_owner_experience_score_final_v1.py)" = e2895467e65aabb40eb3cd091ec31f1aac67c018
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt)" = 4f6277dfb44222a98765024d2f0da52b08c08f8a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveCloseExecutionPolicy.kt)" = 62889c51eb2ef91e5985ad7621025ef5c2ba2dc4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = c5b00ce1d4ca501d828e4b73666e177d002722e0
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = d3a5a354492c4653502dbdd8ed9bd596bb266e49
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CausalPricePathForecastStudy.kt)" = d93c36c5d5efaffd4a9a897302f6c64ea300f8e4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealForecastBackground.kt)" = 04a4b54ce497864202795f9e3c1edcc909e82be6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressPolicy.kt)" = 78c825694cac6b75ac6e03b8c1cb3ad3f2e5fd9a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressCard.kt)" = 58258601d5ef19ba8bc918a24f4044b9000232c5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = e74e9d3f4312359e553396982e5dad520e5e869d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 33ef64d505ee8cf2cceada00cee0bd01a65fa92e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SupportReceiptPolicy.kt)" = 6cb049348688342c12434f8188b99ff8ee718e58
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalAccountArchive.kt)" = af94b6e712ef24ccfa3d5e2f03b18f5ce48b6664
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitCostPolicy.kt)" = f7b40cd35ad83c5cd4daf40791a4427e15554a81
+          test ! -e app/weex-ia-signing.jks
+          python3 ci/verify_manual_build_only.py
+          echo PR287_ART_SOURCE_PINNED_NO_RELEASE_SIGNER
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android 35 and pinned Gradle 8.10.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -d "$SDK"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          if [ ! -f "$SDK/platforms/android-35/android.jar" ]; then
+            MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+            test -n "$MANAGER"
+            "$MANAGER" 'platforms;android-35' >/dev/null
+          fi
+          curl -fsSL --retry 3 --retry-delay 3 https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/pr287-gradle.zip
+          printf '%s  %s\n' '31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26' /tmp/pr287-gradle.zip | sha256sum -c -
+          mkdir -p "$HOME/.gradle-dist"
+          unzip -q -o /tmp/pr287-gradle.zip -d "$HOME/.gradle-dist"
+          echo "$HOME/.gradle-dist/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Canonical materialization and full Android JUnit NO APK
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          # Independent full source and JUnit validation only.
+          if ! python3 ci/preflight_full_presigning_source_v1.py >/tmp/pr287-art-presign.log 2>&1; then
+            echo "::error::PR287_ART_CANONICAL_PRESIGN_FAILED_NO_OTA"
+            exit 1
+          fi
+          grep -Fq 'WEEX_AUDIT_JUNIT_PASS' /tmp/pr287-art-presign.log
+          grep -Fq 'WEEX_PRESIGN_SOURCE_REPLAY_PASS' /tmp/pr287-art-presign.log
+          FINAL=/tmp/weex-pr287-art-materialized/main/java/com/wilito/weexautotrader
+          grep -Fq 'OWNER_INTEGRATION_MATERIALIZED_CONNECTIONS_PRESENT' /tmp/pr287-art-presign.log
+          for name in TraderService RealAIMarketSelector RealLearningAdviceBackground RealPendingHistoricalMakerReadOnlyWorker RealHistoricalProtectiveCloseExecutionPolicy RealPendingTerminalPolicy; do
+            test -s "$FINAL/$name.kt"
+          done
+          grep -Fq '(understanding.rankedScore+economicPreview.rankingAdjustment)+experienceBonus' "$FINAL/RealAIMarketSelector.kt"
+          grep -Fq 'verifiedHistoricalOpeningQuantity(' "$FINAL/RealPendingTerminalPolicy.kt"
+          grep -Fq 'RealForecastResearchCard()' "$FINAL/MainActivity.kt"
+          grep -Fq 'historicallyValidatedContextCount' "$FINAL/RealVerifiedLearningProgressCard.kt"
+          grep -Fq 'SupportReceiptPolicy.messageMatches' "$FINAL/CloudAccess.kt"
+          grep -Fq 'nextRecoveryWindow(' "$FINAL/RealHistoricalAccountArchive.kt"
+          test ! -e app/weex-ia-signing.jks
+          test ! -e app/build/outputs/apk/release/app-release.apk
+          echo PR287_REV326_INDEPENDENT_CANONICAL_JUNIT_PASS_NO_APK_NO_OTA
+
+  report-junit-finish:
+    if: ${{ always() }}
+    needs: [canonical-junit-independent, report-junit-start]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose terminal isolated QA result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JUNIT_RESULT: ${{ needs.canonical-junit-independent.result }}
+        run: |
+          state=failure
+          if [ "$JUNIT_RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-rev326-independent-junit -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit $JUNIT_RESULT; no release"

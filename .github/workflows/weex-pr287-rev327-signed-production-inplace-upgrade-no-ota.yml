@@ -1,0 +1,230 @@
+name: WEEX REV327 signed production APK in-place upgrade ART (NO OTA)
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-pr287-rev327-signed-production-inplace-upgrade-no-ota.yml
+concurrency:
+  group: rev327-exact-signed-upgrade
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  actual-signed-apk-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BASELINE: "30704940"
+      CANDIDATE_SHA: "64ec62742bcb79db0e56d398c8d4c1ff2f6c0b3d2cfca1f3703511f4228a797d"
+      CANDIDATE_BYTES: "63998481"
+      CANDIDATE_VERSION: "30988569"
+      CIRCLECI_READ_TOKEN: ${{ secrets.WEEX_CIRCLECI_ARTIFACT_READ_TOKEN }}
+    steps:
+      - name: Download official prior OTA APK and exact signed CircleCI REV327 APK (no publication)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/weex-rev327-signed-upgrade
+          python3 - <<'PY'
+          import hashlib,json,os,re,urllib.request,urllib.error,urllib.parse
+          token=os.environ.get("CIRCLECI_READ_TOKEN","")
+          assert token
+          expected=os.environ["CANDIDATE_SHA"]
+          version=os.environ["CANDIDATE_VERSION"]
+          size=os.environ["CANDIDATE_BYTES"]
+          # Candidate values must be pinned by the independent APK audit before enabling.
+          assert re.fullmatch(r"[0-9a-f]{64}",expected), "REV327_AUDITED_CANDIDATE_NOT_PINNED"
+          assert re.fullmatch(r"[0-9]{1,10}",version) and 30704940<int(version)<=2100000000
+          assert re.fullmatch(r"[0-9]{1,10}",size) and 10*1024*1024<int(size)<=200*1024*1024
+          oldbase="https://github.com/wilitohtc24-jpg/weex-ia-apk-updates/releases/download/v30704940/"
+          oldsha=urllib.request.urlopen(urllib.request.Request(oldbase+"apk-sha256.txt",headers={"User-Agent":"weex-signed-android-upgrade"}),timeout=30).read().decode().split()[0].lower()
+          assert oldsha=="fcf2fc880dfbb3fb2693830e285a84a1c7b9e2f77f11a286be4a8c9af1493de2"
+          with urllib.request.urlopen(urllib.request.Request(oldbase+"WEEX-IA-Trader-release.apk",headers={"User-Agent":"weex-signed-android-upgrade"}),timeout=120) as response:
+              with open("/tmp/weex-rev327-signed-upgrade/old.apk","wb") as file:
+                  h=hashlib.sha256()
+                  while True:
+                      data=response.read(1024*1024)
+                      if not data:break
+                      h.update(data);file.write(data)
+          assert h.hexdigest()==oldsha, "Prior OTA hash mismatch"
+          assert os.path.getsize("/tmp/weex-rev327-signed-upgrade/old.apk")==63830545
+          print("REV327_PREVIOUS_OFFICIAL_OTA_SHA256_MATCH")
+
+          headers={"Circle-Token":token,"Accept":"application/json"}
+          with urllib.request.urlopen(urllib.request.Request("https://circleci.com/api/v2/workflow/90cc765b-6c88-47db-b4c6-ee976a727b54/job",headers=headers),timeout=25) as response:
+              jobs=json.load(response)["items"]
+          matches=[j for j in jobs if j.get("id")=="54ed7c8a-bc63-4cd3-9ae1-c016e1c314f1" and j.get("name")=="rev327_circleci_private_candidate" and j.get("status")=="success" and j.get("project_slug")=="gh/wilitohtc24-jpg/weex-auto-trader-android"]
+          assert len(matches)==1
+          number=matches[0]["job_number"]
+          assert type(number) is int and number==53418
+          endpoint="https://circleci.com/api/v2/project/gh/wilitohtc24-jpg/weex-auto-trader-android/"+str(number)+"/artifacts"
+          request=urllib.request.Request(endpoint,headers={"Circle-Token":token,"Accept":"application/json"})
+          with urllib.request.urlopen(request,timeout=25) as response:
+              assets=json.load(response)["items"]
+          bypath={a.get("path"):a for a in assets}
+          assert len(bypath)==len(assets)
+          prefix="private-rev327-circleci-candidate/"
+          assert prefix+"WEEX-IA-Trader-release.apk" in bypath
+          assert prefix+"apk-sha256.txt" in bypath
+          class NoAuthRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  new=super().redirect_request(req,fp,code,msg,headers,newurl)
+                  if new is not None:
+                      for d in (new.headers,new.unredirected_hdrs):
+                          for key in list(d):
+                              if key.lower()=="circle-token":del d[key]
+                  return new
+          opener=urllib.request.build_opener(NoAuthRedirect())
+          def get_asset(name):
+              url=bypath[prefix+name]["url"]
+              parsed=urllib.parse.urlparse(url)
+              host=(parsed.hostname or "").lower()
+              assert parsed.scheme=="https" and host
+              official=host=="circleci.com" or host.endswith(".circleci.com") or host=="circle-artifacts.com" or host.endswith(".circle-artifacts.com")
+              assert official and host=="output.circle-artifacts.com"
+              headers={"User-Agent":"weex-signed-production-test"}
+              if official:headers["Circle-Token"]=token
+              return opener.open(urllib.request.Request(url,headers=headers),timeout=120)
+          with get_asset("apk-sha256.txt") as response:
+              supplied=response.read(200).decode().split()[0].lower()
+          assert supplied==expected
+          with get_asset("WEEX-IA-Trader-release.apk") as response:
+              h=hashlib.sha256()
+              with open("/tmp/weex-rev327-signed-upgrade/new.apk","wb") as file:
+                  while True:
+                      data=response.read(1024*1024)
+                      if not data:break
+                      h.update(data);file.write(data)
+          assert h.hexdigest()==expected,"Signed candidate bytes changed"
+          assert os.path.getsize("/tmp/weex-rev327-signed-upgrade/new.apk")==int(size)
+          print("REV327_EXACT_SIGNED_APK_SHA256_VERIFIED_NO_PUBLIC_UPLOAD")
+          assert os.environ["BASELINE"]=="30704940"
+          PY
+      - name: Verify original certificate of both signed APKs before install
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          signer="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$signer"
+          for apk in old new; do
+            "$signer" verify --verbose --print-certs "/tmp/weex-rev327-signed-upgrade/$apk.apk" > "/tmp/rev327-$apk-cert.txt"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          canonical="5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6"
+          for apk in ("old","new"):
+              text=Path("/tmp/rev327-"+apk+"-cert.txt").read_text()
+              values=re.findall(r"(?mi)^\s*(?:Signer\s+#\d+|Signer\s+\([^\r\n)]*\)|V\d+(?:\.\d+)?\s+Signer:)\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",text)
+              assert {v.replace(":","").lower() for v in values}=={canonical}
+          PY
+      - name: Enable KVM
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Create signed APK offline upgrade runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/rev327-signed-upgrade-test.sh <<'ART_TEST'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          pkg="com.wilito.weexautotrader"
+          # No account, network or REAL trades in this disposable emulator.
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell settings put global airplane_mode_on 1
+          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          adb install /tmp/weex-rev327-signed-upgrade/old.apk | grep -q Success
+          oldmeta="$(adb shell dumpsys package "$pkg")"
+          printf '%s\n' "$oldmeta" | grep -Eq "versionCode=${BASELINE}([[:space:]]|$)"
+          original_installed="$(printf '%s\n' "$oldmeta" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
+          test -n "$original_installed"
+          original_uid="$(printf '%s\n' "$oldmeta" | grep -E '^[[:space:]]*userId=' | head -1 | tr -d '\r')"
+          original_dir="$(printf '%s\n' "$oldmeta" | grep -E '^[[:space:]]*dataDir=' | head -1 | tr -d '\r')"
+          test -n "$original_uid" && test -n "$original_dir"
+          echo REV327_PRIOR_SIGNED_RELEASE_INSTALLED
+          # Do not clear/uninstall or touch app data: this is an in-place update.
+          adb install -r /tmp/weex-rev327-signed-upgrade/new.apk | grep -q Success
+          newmeta="$(adb shell dumpsys package "$pkg")"
+          printf '%s\n' "$newmeta" | grep -Eq "versionCode=${CANDIDATE_VERSION}([[:space:]]|$)"
+          new_installed="$(printf '%s\n' "$newmeta" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
+          test "$new_installed" = "$original_installed"
+          test "$(printf '%s\n' "$newmeta" | grep -E '^[[:space:]]*userId=' | head -1 | tr -d '\r')" = "$original_uid"
+          test "$(printf '%s\n' "$newmeta" | grep -E '^[[:space:]]*dataDir=' | head -1 | tr -d '\r')" = "$original_dir"
+          echo REV327_SIGNED_RELEASE_UPDATED_IN_PLACE_SAME_CERT_UID_AND_DATA_DIRECTORY
+          adb logcat -c
+          adb shell am start -W -n "$pkg/.LauncherActivity" > /tmp/rev327-release-launch.txt
+          grep -q 'Status: ok' /tmp/rev327-release-launch.txt
+          resumed=0
+          for attempt in $(seq 1 35); do
+              focus="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mTopResumedActivity' || true)"
+              if printf '%s' "$focus" | grep -q "$pkg/.MainActivity"; then
+                  resumed=1;break
+              fi
+              sleep 1
+          done
+          test "$resumed" = 1
+          test -n "$(adb shell pidof "$pkg" | tr -d '\r')"
+          echo REV327_SIGNED_RELEASE_MAINACTIVITY_RESUMED_AFTER_REAL_UPGRADE
+          if adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|java.lang.VerifyError' > /tmp/rev327-release-crashes.txt; then
+              echo "::error::REV327_SIGNED_APK_RUNTIME_CRASH"
+              head -15 /tmp/rev327-release-crashes.txt
+              exit 1
+          fi
+          echo REV327_SIGNED_RELEASE_INPLACE_UPGRADE_ART_PASS_NO_REAL_ORDERS_NO_OTA
+          ART_TEST
+          bash -n /tmp/rev327-signed-upgrade-test.sh
+          chmod 700 /tmp/rev327-signed-upgrade-test.sh
+      - name: Run actual signed production in-place update and MainActivity ART
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash /tmp/rev327-signed-upgrade-test.sh
+
+  report-upgrade-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      statuses: write
+    steps:
+      - name: Report signed upgrade run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=pending -f context=weex/rev327/signed-upgrade \
+            -f description="Signed public baseline pending; no OTA" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+  report-upgrade-finish:
+    if: ${{ always() }}
+    needs: [actual-signed-apk-upgrade, report-upgrade-start]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      statuses: write
+    steps:
+      - name: Report signed public-baseline upgrade result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_RESULT: ${{ needs.actual-signed-apk-upgrade.result }}
+        run: |
+          case "$QA_RESULT" in
+            success) state=success ;;
+            failure) state=failure ;;
+            *) state=error ;;
+          esac
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$state" -f context=weex/rev327/signed-upgrade \
+            -f description="Signed public-baseline upgrade: $QA_RESULT; no OTA" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

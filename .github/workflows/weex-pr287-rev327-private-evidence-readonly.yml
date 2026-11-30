@@ -1,0 +1,81 @@
+# Read-only verification of prior successful QA and current public OTA metadata.
+name: WEEX rev327 private evidence preparation NO SIGN NO OTA
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-pr287-rev327-private-evidence-readonly.yml
+permissions:
+  contents: read
+jobs:
+  verify-private-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout immutable private preparation without write credentials
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: ac63d91dec2d4be1997b5512beda3098073a114e
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          path: source
+      - name: Verify exact evidence and offline regression contracts
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ac63d91dec2d4be1997b5512beda3098073a114e"
+          test "$(git hash-object ci/private_candidate_rev327_qa_evidence.json)" = 34f75ed2cd09089becb6a7e610b9d7cbec38fc46
+          test "$(git hash-object ci/verify_private_candidate_qa_evidence_v1.py)" = 7667226f62887053378dcf18a5e8664d691c7c3f
+          test "$(git hash-object ci/test_private_candidate_rev327_reporter_topology.py)" = 9f4936b0586c97744122d00de603455f1abb7d1e
+          test "$(git hash-object ci/test_private_candidate_qa_evidence_v1.py)" = 06130c973dee0daba506e2d0237fdb092883abd7
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 ci/test_private_candidate_qa_evidence_v1.py
+          python3 ci/test_private_candidate_rev327_reporter_topology.py
+          python3 ci/verify_private_candidate_qa_evidence_v1.py --evidence ci/private_candidate_rev327_qa_evidence.json --expected-source 09cf1182cd5099cc018b22c5ace2e0182b62e395
+      - name: Observe exact current public APK metadata without changing release
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,re,urllib.request
+          url="https://api.github.com/repos/wilitohtc24-jpg/weex-ia-apk-updates/releases/latest"
+          with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"weex-rev327-readonly","Accept":"application/vnd.github+json"}),timeout=30) as r:
+              release=json.load(r)
+          tag=release["tag_name"]
+          assert re.fullmatch(r"v[0-9]+",tag)
+          assert release["draft"] is False and release["prerelease"] is False
+          assets=[a for a in release["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(assets)==1
+          asset=assets[0]
+          assert re.fullmatch(r"sha256:[a-f0-9]{64}",asset.get("digest") or "")
+          assert isinstance(asset["size"],int) and asset["size"]>0
+          print("REV327_CURRENT_PUBLIC_BASELINE",tag,asset["digest"],asset["size"])
+          PY
+  report-start:
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Report read-only QA start
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/rev327-private-evidence -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Read-only evidence verification"
+  report-finish:
+    if: ${{ always() }}
+    needs: [verify-private-evidence, report-start]
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Report read-only QA result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.verify-private-evidence.result }}
+        run: |
+          state=failure
+          if [ "$RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/rev327-private-evidence -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Read-only evidence $RESULT"

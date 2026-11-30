@@ -8,11 +8,22 @@ on:
 permissions:
   contents: read
 jobs:
+  report-art-start:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose isolated QA run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART test; no release"
   art-dex-offline:
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
-      SOURCE_SHA: f0efda641e3921d6ab2ae29073c50d4b7d2e71e5
+      SOURCE_SHA: edf3bc3b575f857eb42978fa3ddf43150846edc8
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       PYTHONDONTWRITEBYTECODE: "1"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
@@ -25,7 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: f0efda641e3921d6ab2ae29073c50d4b7d2e71e5
+          ref: edf3bc3b575f857eb42978fa3ddf43150846edc8
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           fetch-depth: 0
           persist-credentials: false
@@ -38,10 +49,19 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git hash-object .circleci/config.yml)" = 526ef068749a56867cda550ee22f25adaa9c3ed5
           test "$(git hash-object ci/patch_owner_experience_score_final_v1.py)" = e2895467e65aabb40eb3cd091ec31f1aac67c018
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt)" = cab6877e3e54f90eea2588316f22d8e04caa4d41
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveCloseExecutionPolicy.kt)" = 51fc41e3b6ac634930c93f711619a6fb9cec5b25
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = edef32d67df958837d0ed0cb8c3c163090f61df3
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 74d980cc1f839a3066cac3b7323dc24e43a68a92
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt)" = 4f6277dfb44222a98765024d2f0da52b08c08f8a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveCloseExecutionPolicy.kt)" = 62889c51eb2ef91e5985ad7621025ef5c2ba2dc4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = c5b00ce1d4ca501d828e4b73666e177d002722e0
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = d3a5a354492c4653502dbdd8ed9bd596bb266e49
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CausalPricePathForecastStudy.kt)" = d93c36c5d5efaffd4a9a897302f6c64ea300f8e4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealForecastBackground.kt)" = 04a4b54ce497864202795f9e3c1edcc909e82be6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressPolicy.kt)" = 78c825694cac6b75ac6e03b8c1cb3ad3f2e5fd9a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressCard.kt)" = 58258601d5ef19ba8bc918a24f4044b9000232c5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = e74e9d3f4312359e553396982e5dad520e5e869d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 33ef64d505ee8cf2cceada00cee0bd01a65fa92e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SupportReceiptPolicy.kt)" = 6cb049348688342c12434f8188b99ff8ee718e58
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalAccountArchive.kt)" = af94b6e712ef24ccfa3d5e2f03b18f5ce48b6664
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitCostPolicy.kt)" = f7b40cd35ad83c5cd4daf40791a4427e15554a81
           test ! -e app/weex-ia-signing.jks
           python3 ci/verify_manual_build_only.py
           echo PR287_ART_SOURCE_PINNED_NO_RELEASE_SIGNER
@@ -86,6 +106,10 @@ jobs:
           done
           grep -Fq '(understanding.rankedScore+economicPreview.rankingAdjustment)+experienceBonus' "$FINAL/RealAIMarketSelector.kt"
           grep -Fq 'verifiedHistoricalOpeningQuantity(' "$FINAL/RealPendingTerminalPolicy.kt"
+          grep -Fq 'RealForecastResearchCard()' "$FINAL/MainActivity.kt"
+          grep -Fq 'historicallyValidatedContextCount' "$FINAL/RealVerifiedLearningProgressCard.kt"
+          grep -Fq 'SupportReceiptPolicy.messageMatches' "$FINAL/CloudAccess.kt"
+          grep -Fq 'nextRecoveryWindow(' "$FINAL/RealHistoricalAccountArchive.kt"
           # Only an ephemeral exported source tree is modified; original
           # canonical signed source in Git remains untouched and pinned.
           rsync -a --delete /tmp/weex-pr287-art-materialized/main/ app/src/main/
@@ -140,7 +164,16 @@ jobs:
                       "com.wilito.weexautotrader.RealPendingHistoricalMakerReadOnlyWorker",
                       "com.wilito.weexautotrader.RealHistoricalProtectiveCloseExecutionPolicy",
                       "com.wilito.weexautotrader.RealCombinedContinuousNetProfitCoordinator",
-                      "com.wilito.weexautotrader.NeonTransportFailureDiagnostic"
+                      "com.wilito.weexautotrader.NeonTransportFailureDiagnostic",
+                      "com.wilito.weexautotrader.CausalPricePathForecastStudy",
+                      "com.wilito.weexautotrader.RealForecastBackground",
+                      "com.wilito.weexautotrader.RealVerifiedLearningProgressPolicy",
+                      "com.wilito.weexautotrader.RealVerifiedLearningProgressCardKt",
+                      "com.wilito.weexautotrader.RealAppliedExperienceAdvisor",
+                      "com.wilito.weexautotrader.WeexDisplayTime",
+                      "com.wilito.weexautotrader.SupportReceiptPolicy",
+                      "com.wilito.weexautotrader.RealHistoricalAccountArchivePolicy",
+                      "com.wilito.weexautotrader.ContinuousNetProfitCostPolicy"
                   )
                   for(name in classes) assertTrue(name,Class.forName(name)!=null)
               }
@@ -236,3 +269,20 @@ jobs:
           emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: bash /tmp/pr287-art-offline-runner.sh
+
+  report-art-finish:
+    if: ${{ always() }}
+    needs: [art-dex-offline, report-art-start]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose terminal isolated QA result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ART_RESULT: ${{ needs.art-dex-offline.result }}
+        run: |
+          state=failure
+          if [ "$ART_RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART $ART_RESULT; no release"

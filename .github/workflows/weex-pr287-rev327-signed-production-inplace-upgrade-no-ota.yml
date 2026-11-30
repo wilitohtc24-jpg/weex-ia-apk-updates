@@ -132,31 +132,64 @@ jobs:
           set -euo pipefail
           cat > /tmp/rev327-signed-upgrade-test.sh <<'ART_TEST'
           #!/usr/bin/env bash
-          set -euo pipefail
+          set -Eeuo pipefail
           pkg="com.wilito.weexautotrader"
-          # No account, network or REAL trades in this disposable emulator.
+          stage=offline_setup
+          fail() {
+              local rc=$? line="$1"
+              trap - ERR
+              echo "::error::REV327_UPGRADE_STAGE=$stage LINE=$line RC=$rc"
+              # Only fixed stage labels and disposable emulator install output.
+              for file in /tmp/rev327-install-old.log /tmp/rev327-install-new.log /tmp/rev327-release-launch.txt; do
+                  if [ -f "$file" ]; then
+                      grep -E '^(Success|Failure|adb:|Status:|Error:)' "$file" | tail -8 || true
+                  fi
+              done
+              exit "$rc"
+          }
+          trap 'fail "$LINENO"' ERR
           adb shell svc wifi disable
           adb shell svc data disable
           adb shell settings put global airplane_mode_on 1
           test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-          adb install /tmp/weex-rev327-signed-upgrade/old.apk | grep -q Success
-          oldmeta="$(adb shell dumpsys package "$pkg")"
-          printf '%s\n' "$oldmeta" | grep -Eq "versionCode=${BASELINE}([[:space:]]|$)"
-          original_installed="$(printf '%s\n' "$oldmeta" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
-          test -n "$original_installed"
-          original_uid="$(printf '%s\n' "$oldmeta" | grep -E '^[[:space:]]*userId=' | head -1 | tr -d '\r')"
-          original_dir="$(printf '%s\n' "$oldmeta" | grep -E '^[[:space:]]*dataDir=' | head -1 | tr -d '\r')"
-          test -n "$original_uid" && test -n "$original_dir"
+          echo REV327_OFFLINE_SETUP_PASS
+          # Android 35 dumpsys may use appId rather than userId. Query the
+          # package manager's user-0 UID independently, never infer it.
+          read_uid() {
+              adb shell cmd package list packages -U --user 0 "$pkg" | tr -d '\r' | awk -v p="package:$pkg" '$1==p && $2 ~ /^uid:[0-9]+$/ {sub(/^uid:/,"",$2);uid=$2;n++} END {if(n!=1)exit 1;print uid}'
+          }
+          field() {
+              awk -v k="$1" '{sub(/^[[:space:]]*/,""); if(index($0,k"=")==1 && !found){v=substr($0,length(k)+2);found=1}} END {if(!found||v=="")exit 1;print v}'
+          }
+          stage=install_old
+          adb install /tmp/weex-rev327-signed-upgrade/old.apk > /tmp/rev327-install-old.log 2>&1
+          grep -Fxq Success /tmp/rev327-install-old.log
+          echo REV327_OLD_INSTALL_PASS
+          stage=read_old_version
+          oldmeta="$(adb shell dumpsys package "$pkg" | tr -d '\r')"
+          grep -Eq "versionCode=${BASELINE}([[:space:]]|$)" <<< "$oldmeta"
+          stage=read_old_identity
+          original_installed="$(field firstInstallTime <<< "$oldmeta")"
+          original_uid="$(read_uid)"
+          original_dir="$(field dataDir <<< "$oldmeta")"
+          test -n "$original_installed" && test -n "$original_uid" && test -n "$original_dir"
           echo REV327_PRIOR_SIGNED_RELEASE_INSTALLED
-          # Do not clear/uninstall or touch app data: this is an in-place update.
-          adb install -r /tmp/weex-rev327-signed-upgrade/new.apk | grep -q Success
-          newmeta="$(adb shell dumpsys package "$pkg")"
-          printf '%s\n' "$newmeta" | grep -Eq "versionCode=${CANDIDATE_VERSION}([[:space:]]|$)"
-          new_installed="$(printf '%s\n' "$newmeta" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
-          test "$new_installed" = "$original_installed"
-          test "$(printf '%s\n' "$newmeta" | grep -E '^[[:space:]]*userId=' | head -1 | tr -d '\r')" = "$original_uid"
-          test "$(printf '%s\n' "$newmeta" | grep -E '^[[:space:]]*dataDir=' | head -1 | tr -d '\r')" = "$original_dir"
+          # No clear, uninstall, re-sign or data-directory change.
+          stage=install_new
+          adb install -r /tmp/weex-rev327-signed-upgrade/new.apk > /tmp/rev327-install-new.log 2>&1
+          grep -Fxq Success /tmp/rev327-install-new.log
+          echo REV327_NEW_INSTALL_PASS
+          stage=read_new_version
+          newmeta="$(adb shell dumpsys package "$pkg" | tr -d '\r')"
+          grep -Eq "versionCode=${CANDIDATE_VERSION}([[:space:]]|$)" <<< "$newmeta"
+          stage=compare_install_time
+          test "$(field firstInstallTime <<< "$newmeta")" = "$original_installed"
+          stage=compare_uid
+          test "$(read_uid)" = "$original_uid"
+          stage=compare_data_dir
+          test "$(field dataDir <<< "$newmeta")" = "$original_dir"
           echo REV327_SIGNED_RELEASE_UPDATED_IN_PLACE_SAME_CERT_UID_AND_DATA_DIRECTORY
+          stage=launch_activity
           adb logcat -c
           adb shell am start -W -n "$pkg/.LauncherActivity" > /tmp/rev327-release-launch.txt
           grep -q 'Status: ok' /tmp/rev327-release-launch.txt
@@ -168,9 +201,11 @@ jobs:
               fi
               sleep 1
           done
+          stage=mainactivity_resumed
           test "$resumed" = 1
           test -n "$(adb shell pidof "$pkg" | tr -d '\r')"
           echo REV327_SIGNED_RELEASE_MAINACTIVITY_RESUMED_AFTER_REAL_UPGRADE
+          stage=crash_check
           if adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|java.lang.VerifyError' > /tmp/rev327-release-crashes.txt; then
               echo "::error::REV327_SIGNED_APK_RUNTIME_CRASH"
               head -15 /tmp/rev327-release-crashes.txt

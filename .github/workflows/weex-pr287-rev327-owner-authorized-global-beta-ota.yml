@@ -1,0 +1,158 @@
+# Owner expressly authorized v30988569 in-app update for all users.
+# Public voluntary diagnostic beta; no rebuild, no REAL acceptance.
+name: WEEX rev327 owner-authorized public in-app beta 30988569
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-pr287-rev327-owner-authorized-global-beta-ota.yml
+permissions:
+  contents: write
+concurrency:
+  group: weex-rev327-owner-global-beta
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: wilitohtc24-jpg/weex-ia-apk-updates
+      VERSION: "30988569"
+      SHA: 64ec62742bcb79db0e56d398c8d4c1ff2f6c0b3d2cfca1f3703511f4228a797d
+      BYTES: "63998481"
+      SIGNER: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+    steps:
+      - name: Validate approved exact unpublished draft, prior public OTA and all audit runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$REPO"
+          test "$GITHUB_REF" = "refs/heads/qa/weex-pr287-integrated-20261127"
+          test "$GITHUB_EVENT_NAME" = push
+          for entry in "46345447628:970b1d2c6f77e6f0fde5d3215cf01b5654be7df0" "46348393963:cd51e6f52cfc9504a80e99fcc6a970e881aa6687" "46357438743:6ccb258dd7ab010a139893fa2ad0672660934a7d" "46360539401:66833c1f7f582bd953d92c7eb1e98eec941167a2" "46360911726:ca7daccba48372807b20b03362c44b2b07b45a17"; do
+            run="${entry%%:*}"; sha="${entry#*:}"
+            gh api "repos/$REPO/actions/runs/$run" | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["head_sha"]==sys.argv[1] and r["status"]=="completed" and r["conclusion"]=="success"' "$sha"
+          done
+          gh api "repos/$REPO/releases/latest" > /tmp/old.json
+          gh api --paginate --slurp "repos/$REPO/releases?per_page=100" > /tmp/all.json
+          python3 - <<'PY'
+          import json,os
+          old=json.load(open("/tmp/old.json"))
+          assert old["tag_name"]=="v30704940" and old["draft"] is False and old["prerelease"] is False
+          prior=[a for a in old["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(prior)==1 and prior[0]["digest"]=="sha256:fcf2fc880dfbb3fb2693830e285a84a1c7b9e2f77f11a286be4a8c9af1493de2"
+          assert int(os.environ["VERSION"])>30704940
+          candidates=[r for page in json.load(open("/tmp/all.json")) for r in page if r["tag_name"]=="v"+os.environ["VERSION"]]
+          assert len(candidates)==1
+          r=candidates[0]
+          assert r["draft"] is True and r["prerelease"] is True
+          assert r["html_url"].endswith("/releases/tag/untagged-888660c27847772eec3e") or r["html_url"].endswith("/releases/tag/v30988569")
+          assert "WEEX_OTA_PENDING_OWNER_GLOBAL_ROLLOUT_APPROVAL_V1" in r["body"]
+          assert os.environ["SHA"] in r["body"] and os.environ["SIGNER"] in r["body"]
+          assert "d90af7720ef6b06ef8c9b61e1e4cc14df25ca58d" in r["body"]
+          a=[a for a in r["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(a)==1 and a[0]["state"]=="uploaded"
+          assert a[0]["size"]==int(os.environ["BYTES"]) and a[0]["digest"]=="sha256:"+os.environ["SHA"]
+          assert isinstance(r["id"],int) and isinstance(a[0]["id"],int)
+          with open(os.environ["GITHUB_ENV"],"a") as f:
+              f.write("RELEASE_ID="+str(r["id"])+"\nASSET_ID="+str(a[0]["id"])+"\n")
+          print("REV327_OWNER_AUTHORIZED_EXACT_DRAFT_PRECHECK_PASS")
+          PY
+      - name: Publish existing exact signed asset as latest in-app test beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = v30704940
+          cat > /tmp/notes.md <<EOF
+          WEEX_OTA_RELEASE_APPROVED_V1
+          WEEX_OTA_PUBLIC_TEST_BETA_V1
+          WEEX_REV327_OWNER_AUTHORIZED_GLOBAL_BETA_20261130_V1
+
+          WEEX IA Trader — BETA voluntaria de prueba para todos.
+          El propietario autorizó ofrecer esta actualización dentro de la APK.
+          Actualización voluntaria: no desinstales ni borres datos.
+          IMPORTANTE: prueba primero en SIM, sin dinero real. No es una versión
+          validada para operar en REAL y no garantiza rentabilidad.
+          No instales durante una posición REAL activa. Comprueba las protecciones
+          y el estado de posiciones en WEEX antes de actualizar.
+          Firma original, auditoría independiente y actualización firmada Android
+          offline desde v30704940 aprobadas. No se ha probado la retención de
+          todos los datos de un teléfono real ni completado A1–A27.
+          Protección automática de ganancias en WEEX y aprendizaje aplicado REAL
+          todavía requieren aceptación funcional. Retiros automáticos no habilitados.
+
+          VersionCode: $VERSION
+          APK SHA-256: $SHA
+          Bytes: $BYTES
+          Signer original SHA-256: $SIGNER
+          Package: com.wilito.weexautotrader
+          Fuente funcional: 09cf1182cd5099cc018b22c5ace2e0182b62e395
+          Fuente compilada: d90af7720ef6b06ef8c9b61e1e4cc14df25ca58d
+          CircleCI job #53418
+          Auditoría: https://github.com/$REPO/actions/runs/46357438743
+          Actualización: https://github.com/$REPO/actions/runs/46360539401
+          EOF
+          gh api "repos/$REPO/releases/$RELEASE_ID" > /tmp/recheck.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open("/tmp/recheck.json"))
+          assert r["id"]==int(os.environ["RELEASE_ID"]) and r["draft"] is True and r["prerelease"] is True and r["tag_name"]=="v"+os.environ["VERSION"]
+          a=[a for a in r["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(a)==1 and a[0]["id"]==int(os.environ["ASSET_ID"]) and a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
+          PY
+          gh api --method PATCH "repos/$REPO/releases/$RELEASE_ID" -f tag_name="v$VERSION" -F draft=false -F prerelease=false -f make_latest=true -f name="WEEX IA Trader BETA de prueba - v$VERSION" -f body="$(cat /tmp/notes.md)" > /tmp/promoted.json
+          gh api "repos/$REPO/releases/latest" > /tmp/latest.json
+          python3 - <<'PY'
+          import json,os,time,urllib.request
+          r=json.load(open("/tmp/latest.json"))
+          p=json.load(open("/tmp/promoted.json"))
+          assert r["id"]==p["id"]==int(os.environ["RELEASE_ID"])
+          assert r["tag_name"]=="v"+os.environ["VERSION"] and r["draft"] is False and r["prerelease"] is False and r["published_at"]
+          assert "WEEX_OTA_RELEASE_APPROVED_V1" in r["body"] and "WEEX_OTA_PUBLIC_TEST_BETA_V1" in r["body"]
+          assert os.environ["SHA"] in r["body"] and os.environ["SIGNER"] in r["body"]
+          a=[a for a in r["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          expected="https://github.com/"+os.environ["REPO"]+"/releases/download/v"+os.environ["VERSION"]+"/WEEX-IA-Trader-release.apk"
+          assert len(a)==1 and a[0]["id"]==int(os.environ["ASSET_ID"]) and a[0]["state"]=="uploaded"
+          assert a[0]["size"]==int(os.environ["BYTES"]) and a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["browser_download_url"]==expected
+          for attempt in range(5):
+              try:
+                  req=urllib.request.Request("https://api.github.com/repos/"+os.environ["REPO"]+"/releases/latest",headers={"User-Agent":"WEEX-OTA-verification","Accept":"application/vnd.github+json","Cache-Control":"no-cache"})
+                  with urllib.request.urlopen(req,timeout=25) as resp: public=json.load(resp)
+                  assert public["id"]==r["id"] and public["tag_name"]==r["tag_name"] and public["draft"] is False and public["prerelease"] is False
+                  assert "WEEX_OTA_RELEASE_APPROVED_V1" in public["body"]
+                  with urllib.request.urlopen(urllib.request.Request(expected,method="HEAD",headers={"User-Agent":"WEEX-OTA-verification"}),timeout=25) as resp:
+                      assert resp.status==200 and int(resp.headers["Content-Length"])==int(os.environ["BYTES"])
+                  break
+              except Exception:
+                  if attempt==4:raise
+                  time.sleep(5)
+          print("REV327_GLOBAL_BETA_OTA_VISIBLE_IN_RELEASES_LATEST="+r["tag_name"])
+          print("REV327_SAME_SIGNED_APK_PUBLIC_DOWNLOAD_VERIFIED="+expected)
+          PY
+  report-start:
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/rev327/global-beta-ota -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+  report-finish:
+    if: ${{ always() }}
+    needs: [promote, report-start]
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          QA_RESULT: ${{ needs.promote.result }}
+        run: |
+          case "$QA_RESULT" in
+            success) state=success ;;
+            failure) state=failure ;;
+            *) state=error ;;
+          esac
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/rev327/global-beta-ota -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

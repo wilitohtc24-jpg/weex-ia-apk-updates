@@ -30,7 +30,7 @@ jobs:
       WEEX_QA_OWNER_INTEGRATION: "1"
       WEEX_ART_QA_EXPORT_MATERIALIZED: "1"
       WEEX_ART_QA_EXPORT_DIR: /tmp/weex-pr287-art-materialized
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
     steps:
       - name: Checkout immutable private source, no write credentials
         uses: actions/checkout@v4
@@ -77,6 +77,7 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           test -d "$SDK"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           if [ ! -f "$SDK/platforms/android-35/android.jar" ]; then
             MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
             test -n "$MANAGER"
@@ -139,6 +140,57 @@ jobs:
               m=re.search(r'WEEX_PRESIGN_SOURCE_REPLAY_FAILED rc=(-?\d+)',line)
               if m:
                   print("QA_REPLAY_RC",m.group(1))
+          # Extract numeric values rather than count the number of marker lines.
+          for line in lines:
+              for marker in ("WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT","WEEX_AUDIT_KOTLIN_ERROR_COUNT"):
+                  m=re.fullmatch(re.escape(marker)+r"=(\d+)",line.strip())
+                  if m:
+                      print("QA_ACTUAL_COUNT",marker,int(m.group(1)))
+              m=re.search(r"\bTask (:app:[A-Za-z0-9_]+) FAILED\b",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"Execution failed for task '(:app:[A-Za-z0-9_]+)'",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"\b([A-Za-z][A-Za-z0-9_]*\.kt):\s*\(?(\d+)[,:]\s*(\d+)\)?",line)
+              if m and ("KOTLIN_FIRST_ERROR" in line or "AUDIT_ANDROID e:" in line):
+                  print("QA_COMPILER_FILE",*m.groups())
+              if line.startswith("AUDIT_JUNIT_FAILED "):
+                  m=re.match(r"AUDIT_JUNIT_FAILED ([A-Za-z0-9_.$]+) ",line)
+                  if m:
+                      print("QA_FAILED_TEST",m.group(1))
+          # Fixed labels only; no arbitrary source, URLs or exception text.
+          checks={
+              "NO_KOTLIN_COMPILER_ERROR":"no Kotlin e:/error: found",
+              "GRADLE_DAEMON_DISAPPEARED":"Gradle build daemon disappeared",
+              "GRADLE_DAEMON_CRASH":"DaemonDisappearedException",
+              "DEPENDENCY_RESOLUTION":"Could not resolve",
+              "DEPENDENCY_DOWNLOAD":"Could not download",
+              "DEPENDENCY_ARTIFACT":"Could not find",
+              "SDK_MISSING":"SDK location not found",
+              "SDK_PACKAGE":"Failed to install the following Android SDK packages",
+              "SDK_LICENSE":"licenses have not been accepted",
+              "DISK_FULL":"No space left on device",
+              "JVM_HEAP":"Java heap space",
+              "METASPACE":"Metaspace",
+              "KOTLIN_DAEMON":"Could not connect to Kotlin compile daemon",
+              "KOTLIN_COMPILATION":"Compilation error",
+              "RESOURCE_LINK":"Android resource linking failed",
+              "DUPLICATE_CLASS":"Duplicate class",
+              "TLS_CERTIFICATE":"PKIX path building failed",
+              "HTTP_403":"status code 403",
+              "HTTP_429":"status code 429",
+              "HTTP_502":"status code 502",
+              "HTTP_503":"status code 503",
+              "NETWORK_TIMEOUT":"Read timed out",
+              "NETWORK_DNS":"UnknownHostException",
+              "JUNIT_FAILURE":"There were failing tests",
+              "PROCESS_KILLED":"exit value 137",
+              "JAVA_TOOLCHAIN":"Cannot find a Java installation",
+          }
+          for label,needle in checks.items():
+              if any(needle.lower() in line.lower() for line in lines):
+                  print("QA_FAILURE_CATEGORY",label)
           print("QA_DIAG_TOTAL_LINES",len(lines))
           PY
             exit 1

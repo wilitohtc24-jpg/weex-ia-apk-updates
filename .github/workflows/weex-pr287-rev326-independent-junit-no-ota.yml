@@ -87,14 +87,60 @@ jobs:
           mkdir -p "$HOME/.gradle-dist"
           unzip -q -o /tmp/pr287-gradle.zip -d "$HOME/.gradle-dist"
           echo "$HOME/.gradle-dist/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Pin Kotlin compiler to exact CircleCI version
+        shell: bash
+        run: |
+          set -euo pipefail
+          KOTLIN_ZIP=/tmp/kotlin-compiler-2.2.21.zip
+          curl -fL --retry 3 --retry-delay 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$KOTLIN_ZIP"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$KOTLIN_ZIP" | sha256sum -c -
+          mkdir -p "$HOME/.local"
+          unzip -q -o "$KOTLIN_ZIP" -d "$HOME/.local"
+          echo "$HOME/.local/kotlinc/bin" >> "$GITHUB_PATH"
       - name: Canonical materialization and full Android JUnit NO APK
         shell: bash
         working-directory: source
         run: |
           set -euo pipefail
           # Independent full source and JUnit validation only.
+          command -v kotlinc
+          kotlinc -version
           if ! python3 ci/preflight_full_presigning_source_v1.py >/tmp/pr287-art-presign.log 2>&1; then
             echo "::error::PR287_ART_CANONICAL_PRESIGN_FAILED_NO_OTA"
+            # Public QA log: fixed classifications only, never private source,
+            # exception bodies, request data or environment secrets.
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines=Path("/tmp/pr287-art-presign.log").read_text(errors="replace").splitlines()
+          markers=(
+              "WEEX_PRESIGN_PRECOMPAT_FAIL","WEEX_PRESIGN_SOURCE_REPLAY_FAILED",
+              "WEEX_PRESIGN_FIRST_FAILURE_LINE","WEEX_PRESIGN_NO_CLASSIFIED_FAILURE",
+              "WEEX_PRESIGN_SOURCE_REPLAY_TIMEOUT","WEEX_PRESIGN_SOURCE_REPLAY_REJECTED",
+              "WEEX_PRESIGN_MAKER_FAKE_HTTP_FAIL","OWNER_INTEGRATION_MATERIALIZED_MISSING",
+              "OWNER_INTEGRATION_SCORE_WIRING_FAILED","OWNER_INTEGRATION_ROTATION_SCOPE_MISSING",
+              "WEEX_PREFLIGHT_BLOCKED","WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT",
+              "WEEX_AUDIT_KOTLIN_FIRST_ERROR","WEEX_AUDIT_KOTLIN_ERROR_COUNT",
+              "WEEX_AUDIT_JUNIT_BUILD_FAILED","WEEX_AUDIT_JUNIT_SOURCE_CHANGED_AFTER_TEST",
+              "WEEX_RELEASE_ERRTRAP","WEEX_PRESIGN_SOURCE_GATES_PASSED",
+              "WEEX_PRESIGN_SOURCE_REPLAY_PASS","WEEX_AUDIT_JUNIT_PASS",
+              "Could not resolve","Could not GET","Connection timed out",
+              "Unresolved reference","OutOfMemoryError","BUILD FAILED","AssertionError"
+          )
+          for marker in markers:
+              hits=[i for i,line in enumerate(lines,1) if marker in line]
+              if hits:
+                  print(f"QA_DIAG {marker} count={len(hits)} first_line={hits[0]}")
+          for line in lines:
+              # Compiler file/line only; omit diagnostic message and source.
+              m=re.search(r'\b([A-Za-z][A-Za-z0-9_]*\.kt):(\d+):(\d+)',line)
+              if m and ("error:" in line.lower() or line.lstrip().startswith("e:")):
+                  print("QA_KOTLIN_LOCATION",*m.groups())
+              m=re.search(r'WEEX_PRESIGN_SOURCE_REPLAY_FAILED rc=(-?\d+)',line)
+              if m:
+                  print("QA_REPLAY_RC",m.group(1))
+          print("QA_DIAG_TOTAL_LINES",len(lines))
+          PY
             exit 1
           fi
           grep -Fq 'WEEX_AUDIT_JUNIT_PASS' /tmp/pr287-art-presign.log

@@ -1,0 +1,340 @@
+# Immutable revision 329 independent canonical JUnit; no APK assembly, signing, WEEX, Neon or OTA.
+name: WEEX rev338 exact failed source gate locator NO OTA
+on:
+  push:
+    branches: [qa/weex-pr287-integrated-20261127]
+    paths:
+      - .github/workflows/weex-pr287-rev338-source-failure-locator-no-ota.yml
+permissions:
+  contents: read
+jobs:
+  report-junit-start:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose isolated QA run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/rev338/source-failure-locator -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit test; no release"
+  canonical-junit-independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    env:
+      SOURCE_SHA: cc35c16a757fd07ebc71420eecdd3474afcda39c
+      WEEX_ALLOW_DIRECT_PUBLISH: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+      WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
+      WEEX_QA_OWNER_INTEGRATION: "1"
+      WEEX_ART_QA_EXPORT_MATERIALIZED: "1"
+      WEEX_ART_QA_EXPORT_DIR: /tmp/weex-pr287-art-materialized
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+    steps:
+      - name: Checkout immutable private source, no write credentials
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: cc35c16a757fd07ebc71420eecdd3474afcda39c
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: source
+      - name: Confirm source and preserve owner release separation
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object .circleci/config.yml)" = 526ef068749a56867cda550ee22f25adaa9c3ed5
+          test "$(git hash-object ci/patch_owner_experience_score_final_v1.py)" = 250a8a7ba80242eb34af4d90159919293fac2ff7
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingTerminalPolicy.kt)" = 4f6277dfb44222a98765024d2f0da52b08c08f8a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveCloseExecutionPolicy.kt)" = 62889c51eb2ef91e5985ad7621025ef5c2ba2dc4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = c5b00ce1d4ca501d828e4b73666e177d002722e0
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 4cbf8ee0e583e39b3c346c87f53c55b940a93d5b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CausalPricePathForecastStudy.kt)" = d93c36c5d5efaffd4a9a897302f6c64ea300f8e4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealForecastBackground.kt)" = 04a4b54ce497864202795f9e3c1edcc909e82be6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressPolicy.kt)" = 78c825694cac6b75ac6e03b8c1cb3ad3f2e5fd9a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressCard.kt)" = 58258601d5ef19ba8bc918a24f4044b9000232c5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = e74e9d3f4312359e553396982e5dad520e5e869d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 0f6b6aa7a396fec38a937a7a54609dbcfdc65adc
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexDisplayTimeTest.kt)" = df8a0447ca8c669ea5cd403f476220d6c8d2ac63
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SupportReceiptPolicy.kt)" = 6cb049348688342c12434f8188b99ff8ee718e58
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalAccountArchive.kt)" = af94b6e712ef24ccfa3d5e2f03b18f5ce48b6664
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitCostPolicy.kt)" = f7b40cd35ad83c5cd4daf40791a4427e15554a81
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt)" = d1a2aa8ccfeb5b11bdb537e11f3902289c314e84
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealResearchCoverageRotation.kt)" = 447c02d49366c354a302e4940273a0492c6e0fa3
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealExecutionEngine.kt)" = b436394cc9a42747a50318b9dc8ab2d3fce8b2ad
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCryptoFeeAwareSizingPolicy.kt)" = b4e20c2129ab35d33c5a35d72ddb997321dd5ad5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealEntrySearchNextPolicy.kt)" = 50f89e4fa990b8ee14b77579d02c1ddc9a78112d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CollectiveUsePolicy.kt)" = b434b6efa9c43ba42790daa20885586bbbd990b3
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingEntryCoordinator.kt)" = 26c3cdc763d412cdf9220ae0a6b39f4dba73a7e1
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingHistoricalMakerReadOnlyWorker.kt)" = 75dcfc9c3d7d7c48aa2d50e6db088c035a00c2da
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealTerminalMakerArchivePolicy.kt)" = 0bd17e09fc4c08c9f53531d2ecac7f2dc0906b0b
+          test "$(git hash-object ci/verify_real_pending_reconcile_progress_v1.py)" = fbcbb9dbaac3e0796533ea25031f01d09d295ff0
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/CollectiveRealRankingCorroborationTest.kt)" = 28994751b8a57d9cfd0553b4407b097ee7ceb1a4
+          test ! -e app/weex-ia-signing.jks
+          python3 ci/verify_manual_build_only.py
+          echo PR287_ART_SOURCE_PINNED_NO_RELEASE_SIGNER
+      - name: Run actual changed pure source regressions first
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          for gate in test_real_live_contract_size_proof_v1.py test_rapid_real_topn_semantic_v1.py verify_real_pending_reconcile_progress_v1.py; do
+            if python3 "ci/$gate" >/tmp/rev338-fast.log 2>&1; then
+              echo "REV338_FAST_GATE_PASS $gate"
+            else
+              echo "REV338_FAST_GATE_FAIL $gate"
+              # Fixed labels only, no private source in public logs.
+              python3 - <<'PY'
+          from pathlib import Path
+          s=Path("/tmp/rev338-fast.log").read_text(errors="replace")
+          for token in ("REAL_PENDING_DIAGNOSTIC_V1", "terminal maker archive prerequisite missing", "terminal maker signed archive/clear chronology changed", "durable pending cleanup count changed", "ValueError: substring not found", "SyntaxError:", "FileNotFoundError:", "ModuleNotFoundError:", "RAPID TOPN TEST unsafe mutation accepted",
+                        "RAPID TOPN TEST source changed",
+                        "modern explanation/family tail missing or ambiguous",
+                        "REAL_LIVE_SIZE_BASELINE_UNSAFE",
+                        "REAL_LIVE_SIZE_UNEXPECTED_OBSERVER_SIGNATURE",
+                        "REAL_LIVE_SIZE_PROOF_MUTATION_NOT_REJECTED",
+                        "original quantity reduction guards missing/duplicated",
+                        "original quantity reduction guard ordering lost",
+                        "original approved quantity proof invalid",
+                        "fee-fit quantity was duplicated",
+                        "REAL pre-submit guard missing/duplicated"):
+              if token in s: print("REV338_FAST_FAILURE_CLASS",token)
+          PY
+              exit 1
+            fi
+          done
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android 35 and pinned Gradle 8.10.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -d "$SDK"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          if [ ! -f "$SDK/platforms/android-35/android.jar" ]; then
+            MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+            test -n "$MANAGER"
+            "$MANAGER" 'platforms;android-35' >/dev/null
+          fi
+          curl -fsSL --retry 3 --retry-delay 3 https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o /tmp/pr287-gradle.zip
+          printf '%s  %s\n' '31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26' /tmp/pr287-gradle.zip | sha256sum -c -
+          mkdir -p "$HOME/.gradle-dist"
+          unzip -q -o /tmp/pr287-gradle.zip -d "$HOME/.gradle-dist"
+          echo "$HOME/.gradle-dist/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Pin Kotlin compiler to exact CircleCI version
+        shell: bash
+        run: |
+          set -euo pipefail
+          KOTLIN_ZIP=/tmp/kotlin-compiler-2.2.21.zip
+          curl -fL --retry 3 --retry-delay 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$KOTLIN_ZIP"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$KOTLIN_ZIP" | sha256sum -c -
+          mkdir -p "$HOME/.local"
+          unzip -q -o "$KOTLIN_ZIP" -d "$HOME/.local"
+          echo "$HOME/.local/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Canonical materialization and full Android JUnit NO APK
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          # Independent full source and JUnit validation only.
+          command -v kotlinc
+          kotlinc -version
+          if ! python3 ci/preflight_full_presigning_source_v1.py >/tmp/pr287-art-presign.log 2>&1; then
+            echo "::error::PR287_ART_CANONICAL_PRESIGN_FAILED_NO_OTA"
+            # Public QA log: fixed classifications only, never private source,
+            # exception bodies, request data or environment secrets.
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines=Path("/tmp/pr287-art-presign.log").read_text(errors="replace").splitlines()
+          markers=(
+              "WEEX_PRESIGN_PRECOMPAT_FAIL","WEEX_PRESIGN_SOURCE_REPLAY_FAILED",
+              "WEEX_PRESIGN_FIRST_FAILURE_LINE","WEEX_PRESIGN_NO_CLASSIFIED_FAILURE",
+              "WEEX_PRESIGN_SOURCE_REPLAY_TIMEOUT","WEEX_PRESIGN_SOURCE_REPLAY_REJECTED",
+              "WEEX_PRESIGN_MAKER_FAKE_HTTP_FAIL","OWNER_INTEGRATION_MATERIALIZED_MISSING",
+              "OWNER_INTEGRATION_SCORE_WIRING_FAILED","OWNER_INTEGRATION_ROTATION_SCOPE_MISSING",
+              "WEEX_PREFLIGHT_BLOCKED","WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT",
+              "WEEX_AUDIT_KOTLIN_FIRST_ERROR","WEEX_AUDIT_KOTLIN_ERROR_COUNT",
+              "WEEX_AUDIT_JUNIT_BUILD_FAILED","WEEX_AUDIT_JUNIT_SOURCE_CHANGED_AFTER_TEST",
+              "WEEX_RELEASE_ERRTRAP","WEEX_PRESIGN_SOURCE_GATES_PASSED",
+              "WEEX_PRESIGN_SOURCE_REPLAY_PASS","WEEX_AUDIT_JUNIT_PASS",
+              "Could not resolve","Could not GET","Connection timed out",
+              "Unresolved reference","OutOfMemoryError","BUILD FAILED","AssertionError"
+          )
+          for marker in markers:
+              hits=[i for i,line in enumerate(lines,1) if marker in line]
+              if hits:
+                  print(f"QA_DIAG {marker} count={len(hits)} first_line={hits[0]}")
+          for line in lines:
+              # Compiler file/line only; omit diagnostic message and source.
+              m=re.search(r'\b([A-Za-z][A-Za-z0-9_]*\.kt):(\d+):(\d+)',line)
+              if m and ("error:" in line.lower() or line.lstrip().startswith("e:")):
+                  print("QA_KOTLIN_LOCATION",*m.groups())
+              m=re.search(r'WEEX_PRESIGN_SOURCE_REPLAY_FAILED rc=(-?\d+)',line)
+              if m:
+                  print("QA_REPLAY_RC",m.group(1))
+          # Extract numeric values rather than count the number of marker lines.
+          for line in lines:
+              for marker in ("WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT","WEEX_AUDIT_KOTLIN_ERROR_COUNT"):
+                  m=re.fullmatch(re.escape(marker)+r"=(\d+)",line.strip())
+                  if m:
+                      print("QA_ACTUAL_COUNT",marker,int(m.group(1)))
+              m=re.search(r"\bTask (:app:[A-Za-z0-9_]+) FAILED\b",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"Execution failed for task '(:app:[A-Za-z0-9_]+)'",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"\b([A-Za-z][A-Za-z0-9_]*\.kt):\s*\(?(\d+)[,:]\s*(\d+)\)?",line)
+              if m and ("KOTLIN_FIRST_ERROR" in line or "AUDIT_ANDROID e:" in line):
+                  print("QA_COMPILER_FILE",*m.groups())
+              if line.startswith("AUDIT_JUNIT_FAILED "):
+                  m=re.match(r"AUDIT_JUNIT_FAILED ([A-Za-z0-9_.$]+) ",line)
+                  if m:
+                      print("QA_FAILED_TEST",m.group(1))
+          # Fixed labels only; no arbitrary source, URLs or exception text.
+          checks={
+              "NO_KOTLIN_COMPILER_ERROR":"no Kotlin e:/error: found",
+              "GRADLE_DAEMON_DISAPPEARED":"Gradle build daemon disappeared",
+              "GRADLE_DAEMON_CRASH":"DaemonDisappearedException",
+              "DEPENDENCY_RESOLUTION":"Could not resolve",
+              "DEPENDENCY_DOWNLOAD":"Could not download",
+              "DEPENDENCY_ARTIFACT":"Could not find",
+              "SDK_MISSING":"SDK location not found",
+              "SDK_PACKAGE":"Failed to install the following Android SDK packages",
+              "SDK_LICENSE":"licenses have not been accepted",
+              "DISK_FULL":"No space left on device",
+              "JVM_HEAP":"Java heap space",
+              "METASPACE":"Metaspace",
+              "KOTLIN_DAEMON":"Could not connect to Kotlin compile daemon",
+              "KOTLIN_COMPILATION":"Compilation error",
+              "RESOURCE_LINK":"Android resource linking failed",
+              "DUPLICATE_CLASS":"Duplicate class",
+              "TLS_CERTIFICATE":"PKIX path building failed",
+              "HTTP_403":"status code 403",
+              "HTTP_429":"status code 429",
+              "HTTP_502":"status code 502",
+              "HTTP_503":"status code 503",
+              "NETWORK_TIMEOUT":"Read timed out",
+              "NETWORK_DNS":"UnknownHostException",
+              "JUNIT_FAILURE":"There were failing tests",
+              "PROCESS_KILLED":"exit value 137",
+              "JAVA_TOOLCHAIN":"Cannot find a Java installation",
+          }
+          for label,needle in checks.items():
+              if any(needle.lower() in line.lower() for line in lines):
+                  print("QA_FAILURE_CATEGORY",label)
+          # Only fixed script paths and line numbers, not source or private logs.
+          runner=Path("ci/bitrise_release.sh").read_text().splitlines()
+          for line in lines:
+              for match in re.finditer(r"WEEX_RELEASE_ERRTRAP line=(\d+) rc=(\d+)",line):
+                  n,rc=map(int,match.groups())
+                  print("QA_EXACT_RELEASE_FAILURE_LINE",n,"rc",rc)
+                  if 1<=n<=len(runner):
+                      gate=re.search(r"\bci/([A-Za-z0-9_]+\.py)\b",runner[n-1])
+                      if gate: print("QA_EXACT_RELEASE_FAILURE_GATE",gate.group(1))
+              if "PRESIGN_FAILURE_CONTEXT" in line:
+                  for match in re.finditer(r"\b([A-Z][A-Z0-9_]{7,})\b",line):
+                      marker=match.group(1)
+                      if marker.endswith(("_FAIL","_FAILED","_MISSING","_REJECTED")):
+                          print("QA_FAILURE_MARKER",marker)
+          # Fixed source-only failure classifications; no raw source/logs.
+          known={
+              "ORIGINAL_GUARD_ORDER":"original quantity reduction guard ordering lost",
+              "ORIGINAL_GUARDS":"original quantity reduction guards missing/duplicated",
+              "ORIGINAL_POLICY":"original approved quantity proof invalid",
+              "FEE_OBSERVER":"fee-fit quantity was duplicated or observer moved",
+              "FEE_GUARD_COUNT":"REAL pre-submit guard missing/duplicated",
+              "AUTH_JOURNAL":"REAL_AUTHENTICATED_SUBMIT_FAIL pending journal",
+              "AUTH_SIZE":"REAL_AUTHENTICATED_SUBMIT_FAIL REAL live WEEX max-position unsafe",
+              "COLLECTIVE":"collective",
+              "HISTORICAL":"historical",
+              "MUTATION":"MUTATION_NOT_REJECTED",
+              "OWNER_SCORE":"OWNER_REAL_EXPERIENCE_ECONOMIC_SCORE_V1 FAILED",
+              "SOURCE_MISSING":"MISSING_ANCHOR_",
+          }
+          for line in lines:
+              if not line.startswith("PRESIGN_FAILURE_CONTEXT "): continue
+              for label,needle in known.items():
+                  if needle in line: print("QA_SOURCE_FAILURE_CLASS",label)
+              # For exact script filenames, match only existing CI Python paths.
+              for name in re.findall(r'\b([A-Za-z0-9_]+\.py)\b',line):
+                  if Path("ci",name).is_file(): print("QA_CONTEXT_SCRIPT",name)
+          for line in lines:
+              if not line.startswith("PRESIGN_FAILURE_CONTEXT "): continue
+              # Deep nested gate identity and fixed non-sensitive reasons.
+              m=re.search(r"DEEP_RUNPY_FAILED\s+[^\n]*?([A-Za-z0-9_]+\.py)",line)
+              if m and Path("ci",m.group(1)).is_file():
+                  print("REV338_DEEP_GATE",m.group(1))
+              for label in ("modern explanation/family tail missing or ambiguous",
+                            "separate collective and certified REAL attribution missing",
+                            "collective ranking producer missing or duplicated",
+                            "unsafe score mutation accepted",
+                            "negative fixture did not change",
+                            "unknown ranking expression",
+                            "certified experience producer changed",
+                            "REAL_AUTHENTICATED_SUBMIT_FAIL",
+                            "expected one executable ranking score",
+                            "original quantity reduction guards missing/duplicated",
+                            "fee-fit quantity was duplicated or observer moved",
+                            "RAPID TOPN TEST",
+                            "A26 risk declaration not unique"):
+                  if label in line: print("REV338_DEEP_REASON",label)
+          for line in lines:
+              if not line.startswith("PRESIGN_FAILURE_CONTEXT "): continue
+              for reason in ("bounded collective/local ranking producer changed",
+                             "collective/local clamp count changed",
+                             "collective/local initialization changed",
+                             "local experience clamp count changed"):
+                  if reason in line: print("REV338_SCORE_FAILURE",reason)
+              m=re.search(r"(unsafe score mutation accepted|negative fixture did not change): (\d+)",line)
+              if m: print("REV338_SCORE_MUTATION_INDEX",m.group(1),m.group(2))
+          print("QA_DIAG_TOTAL_LINES",len(lines))
+          PY
+            exit 1
+          fi
+          grep -Fq 'WEEX_AUDIT_JUNIT_PASS' /tmp/pr287-art-presign.log
+          grep -Fq 'WEEX_PRESIGN_SOURCE_REPLAY_PASS' /tmp/pr287-art-presign.log
+          FINAL=/tmp/weex-pr287-art-materialized/main/java/com/wilito/weexautotrader
+          grep -Fq 'OWNER_INTEGRATION_MATERIALIZED_CONNECTIONS_PRESENT' /tmp/pr287-art-presign.log
+          for name in TraderService RealAIMarketSelector RealLearningAdviceBackground RealPendingHistoricalMakerReadOnlyWorker RealHistoricalProtectiveCloseExecutionPolicy RealPendingTerminalPolicy; do
+            test -s "$FINAL/$name.kt"
+          done
+          grep -Fq '(understanding.rankedScore+economicPreview.rankingAdjustment)+experienceBonus' "$FINAL/RealAIMarketSelector.kt"
+          grep -Fq 'verifiedHistoricalOpeningQuantity(' "$FINAL/RealPendingTerminalPolicy.kt"
+          grep -Fq 'RealForecastResearchCard()' "$FINAL/MainActivity.kt"
+          grep -Fq 'historicallyValidatedContextCount' "$FINAL/RealVerifiedLearningProgressCard.kt"
+          grep -Fq 'SupportReceiptPolicy.messageMatches' "$FINAL/CloudAccess.kt"
+          grep -Fq 'nextRecoveryWindow(' "$FINAL/RealHistoricalAccountArchive.kt"
+          grep -Fq 'withinOriginalReductionBudget(requestedQuantity,rounded)' "$FINAL/RealExecutionEngine.kt"
+          grep -Fq 'withinOriginalReductionBudget(requestedQuantity,executableQuantity)' "$FINAL/RealExecutionEngine.kt"
+          grep -Fq 'RealResearchCoverageRotation.preferRefill' "$FINAL/RealIndependentResearchWorker.kt"
+          test ! -e app/weex-ia-signing.jks
+          test ! -e app/build/outputs/apk/release/app-release.apk
+          echo PR287_REV338_INDEPENDENT_CANONICAL_JUNIT_PASS_NO_APK_NO_OTA
+
+  report-junit-finish:
+    if: ${{ always() }}
+    needs: [canonical-junit-independent, report-junit-start]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Expose terminal isolated QA result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JUNIT_RESULT: ${{ needs.canonical-junit-independent.result }}
+        run: |
+          state=failure
+          if [ "$JUNIT_RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/rev338/source-failure-locator -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Independent JUnit $JUNIT_RESULT; no release"

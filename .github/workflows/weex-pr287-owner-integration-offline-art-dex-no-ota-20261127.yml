@@ -18,25 +18,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART test; no release"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=weex/pr287-rev327-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART test; no release"
   art-dex-offline:
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
-      SOURCE_SHA: edf3bc3b575f857eb42978fa3ddf43150846edc8
+      SOURCE_SHA: 09cf1182cd5099cc018b22c5ace2e0182b62e395
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       PYTHONDONTWRITEBYTECODE: "1"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
       WEEX_ART_QA_EXPORT_MATERIALIZED: "1"
       WEEX_ART_QA_EXPORT_DIR: /tmp/weex-pr287-art-materialized
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
     steps:
       - name: Checkout immutable private source, no write credentials
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: edf3bc3b575f857eb42978fa3ddf43150846edc8
+          ref: 09cf1182cd5099cc018b22c5ace2e0182b62e395
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           fetch-depth: 0
           persist-credentials: false
@@ -58,7 +58,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressPolicy.kt)" = 78c825694cac6b75ac6e03b8c1cb3ad3f2e5fd9a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealVerifiedLearningProgressCard.kt)" = 58258601d5ef19ba8bc918a24f4044b9000232c5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = e74e9d3f4312359e553396982e5dad520e5e869d
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 33ef64d505ee8cf2cceada00cee0bd01a65fa92e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexDisplayTime.kt)" = 0f6b6aa7a396fec38a937a7a54609dbcfdc65adc
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexDisplayTimeTest.kt)" = df8a0447ca8c669ea5cd403f476220d6c8d2ac63
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SupportReceiptPolicy.kt)" = 6cb049348688342c12434f8188b99ff8ee718e58
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalAccountArchive.kt)" = af94b6e712ef24ccfa3d5e2f03b18f5ce48b6664
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitCostPolicy.kt)" = f7b40cd35ad83c5cd4daf40791a4427e15554a81
@@ -77,6 +78,7 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           test -d "$SDK"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           if [ ! -f "$SDK/platforms/android-35/android.jar" ]; then
             MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
             test -n "$MANAGER"
@@ -87,14 +89,111 @@ jobs:
           mkdir -p "$HOME/.gradle-dist"
           unzip -q -o /tmp/pr287-gradle.zip -d "$HOME/.gradle-dist"
           echo "$HOME/.gradle-dist/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Pin Kotlin compiler to exact CircleCI version
+        shell: bash
+        run: |
+          set -euo pipefail
+          KOTLIN_ZIP=/tmp/kotlin-compiler-2.2.21.zip
+          curl -fL --retry 3 --retry-delay 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$KOTLIN_ZIP"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$KOTLIN_ZIP" | sha256sum -c -
+          mkdir -p "$HOME/.local"
+          unzip -q -o "$KOTLIN_ZIP" -d "$HOME/.local"
+          echo "$HOME/.local/kotlinc/bin" >> "$GITHUB_PATH"
       - name: Canonical materialization, Android JUnit and disposable debug DEX
         shell: bash
         working-directory: source
         run: |
           set -euo pipefail
-          # Full source + JUnit proof is mandatory BEFORE debug APK creation.
+          # Full source + JUnit proof mandatory before disposable debug APK.
+          command -v kotlinc
+          kotlinc -version
           if ! python3 ci/preflight_full_presigning_source_v1.py >/tmp/pr287-art-presign.log 2>&1; then
             echo "::error::PR287_ART_CANONICAL_PRESIGN_FAILED_NO_OTA"
+            # Public QA log: fixed classifications only, never private source,
+            # exception bodies, request data or environment secrets.
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines=Path("/tmp/pr287-art-presign.log").read_text(errors="replace").splitlines()
+          markers=(
+              "WEEX_PRESIGN_PRECOMPAT_FAIL","WEEX_PRESIGN_SOURCE_REPLAY_FAILED",
+              "WEEX_PRESIGN_FIRST_FAILURE_LINE","WEEX_PRESIGN_NO_CLASSIFIED_FAILURE",
+              "WEEX_PRESIGN_SOURCE_REPLAY_TIMEOUT","WEEX_PRESIGN_SOURCE_REPLAY_REJECTED",
+              "WEEX_PRESIGN_MAKER_FAKE_HTTP_FAIL","OWNER_INTEGRATION_MATERIALIZED_MISSING",
+              "OWNER_INTEGRATION_SCORE_WIRING_FAILED","OWNER_INTEGRATION_ROTATION_SCOPE_MISSING",
+              "WEEX_PREFLIGHT_BLOCKED","WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT",
+              "WEEX_AUDIT_KOTLIN_FIRST_ERROR","WEEX_AUDIT_KOTLIN_ERROR_COUNT",
+              "WEEX_AUDIT_JUNIT_BUILD_FAILED","WEEX_AUDIT_JUNIT_SOURCE_CHANGED_AFTER_TEST",
+              "WEEX_RELEASE_ERRTRAP","WEEX_PRESIGN_SOURCE_GATES_PASSED",
+              "WEEX_PRESIGN_SOURCE_REPLAY_PASS","WEEX_AUDIT_JUNIT_PASS",
+              "Could not resolve","Could not GET","Connection timed out",
+              "Unresolved reference","OutOfMemoryError","BUILD FAILED","AssertionError"
+          )
+          for marker in markers:
+              hits=[i for i,line in enumerate(lines,1) if marker in line]
+              if hits:
+                  print(f"QA_DIAG {marker} count={len(hits)} first_line={hits[0]}")
+          for line in lines:
+              # Compiler file/line only; omit diagnostic message and source.
+              m=re.search(r'\b([A-Za-z][A-Za-z0-9_]*\.kt):(\d+):(\d+)',line)
+              if m and ("error:" in line.lower() or line.lstrip().startswith("e:")):
+                  print("QA_KOTLIN_LOCATION",*m.groups())
+              m=re.search(r'WEEX_PRESIGN_SOURCE_REPLAY_FAILED rc=(-?\d+)',line)
+              if m:
+                  print("QA_REPLAY_RC",m.group(1))
+          # Extract numeric values rather than count the number of marker lines.
+          for line in lines:
+              for marker in ("WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT","WEEX_AUDIT_KOTLIN_ERROR_COUNT"):
+                  m=re.fullmatch(re.escape(marker)+r"=(\d+)",line.strip())
+                  if m:
+                      print("QA_ACTUAL_COUNT",marker,int(m.group(1)))
+              m=re.search(r"\bTask (:app:[A-Za-z0-9_]+) FAILED\b",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"Execution failed for task '(:app:[A-Za-z0-9_]+)'",line)
+              if m:
+                  print("QA_FAILED_TASK",m.group(1))
+              m=re.search(r"\b([A-Za-z][A-Za-z0-9_]*\.kt):\s*\(?(\d+)[,:]\s*(\d+)\)?",line)
+              if m and ("KOTLIN_FIRST_ERROR" in line or "AUDIT_ANDROID e:" in line):
+                  print("QA_COMPILER_FILE",*m.groups())
+              if line.startswith("AUDIT_JUNIT_FAILED "):
+                  m=re.match(r"AUDIT_JUNIT_FAILED ([A-Za-z0-9_.$]+) ",line)
+                  if m:
+                      print("QA_FAILED_TEST",m.group(1))
+          # Fixed labels only; no arbitrary source, URLs or exception text.
+          checks={
+              "NO_KOTLIN_COMPILER_ERROR":"no Kotlin e:/error: found",
+              "GRADLE_DAEMON_DISAPPEARED":"Gradle build daemon disappeared",
+              "GRADLE_DAEMON_CRASH":"DaemonDisappearedException",
+              "DEPENDENCY_RESOLUTION":"Could not resolve",
+              "DEPENDENCY_DOWNLOAD":"Could not download",
+              "DEPENDENCY_ARTIFACT":"Could not find",
+              "SDK_MISSING":"SDK location not found",
+              "SDK_PACKAGE":"Failed to install the following Android SDK packages",
+              "SDK_LICENSE":"licenses have not been accepted",
+              "DISK_FULL":"No space left on device",
+              "JVM_HEAP":"Java heap space",
+              "METASPACE":"Metaspace",
+              "KOTLIN_DAEMON":"Could not connect to Kotlin compile daemon",
+              "KOTLIN_COMPILATION":"Compilation error",
+              "RESOURCE_LINK":"Android resource linking failed",
+              "DUPLICATE_CLASS":"Duplicate class",
+              "TLS_CERTIFICATE":"PKIX path building failed",
+              "HTTP_403":"status code 403",
+              "HTTP_429":"status code 429",
+              "HTTP_502":"status code 502",
+              "HTTP_503":"status code 503",
+              "NETWORK_TIMEOUT":"Read timed out",
+              "NETWORK_DNS":"UnknownHostException",
+              "JUNIT_FAILURE":"There were failing tests",
+              "PROCESS_KILLED":"exit value 137",
+              "JAVA_TOOLCHAIN":"Cannot find a Java installation",
+          }
+          for label,needle in checks.items():
+              if any(needle.lower() in line.lower() for line in lines):
+                  print("QA_FAILURE_CATEGORY",label)
+          print("QA_DIAG_TOTAL_LINES",len(lines))
+          PY
             exit 1
           fi
           grep -Fq 'WEEX_AUDIT_JUNIT_PASS' /tmp/pr287-art-presign.log
@@ -285,4 +384,4 @@ jobs:
         run: |
           state=failure
           if [ "$ART_RESULT" = success ]; then state=success; fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART $ART_RESULT; no release"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=weex/pr287-rev327-offline-art -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Offline ART $ART_RESULT; no release"

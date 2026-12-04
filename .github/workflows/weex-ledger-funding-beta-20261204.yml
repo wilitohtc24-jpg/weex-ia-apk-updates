@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
           test "$GITHUB_REF" = "refs/heads/qa/ledger-funding-beta-20261204"
-          test "$(cat requests/weex-ledger-funding-beta-20261204.txt)" = "OWNER_AUTHORIZED_VOLUNTARY_LEDGER_BETA=fb95a9b305d7759cf82d359935865e8c12587825:47385999527:47386625680"
+          test "$(cat requests/weex-ledger-funding-beta-20261204.txt)" = "OWNER_AUTHORIZED_VOLUNTARY_LEDGER_BETA_V2=fb95a9b305d7759cf82d359935865e8c12587825:47385999527:47386625680"
           test -n "$GH_TOKEN"
           python3 - <<'PY'
           import json,os,time,urllib.request
@@ -108,6 +108,7 @@ jobs:
           vals=re.findall(r"(?mi)^\s*(?:Signer\s+#\d+|Signer\s+\([^\r\n)]*\)|V\d+(?:\.\d+)?\s+Signer:)\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",Path("/tmp/pr287-cert.txt").read_text())
           assert {v.replace(":","").lower() for v in vals}=={"5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6"}
           PY
+          VERIFIED_VERSION="$(python3 -c 'import json; print(json.load(open("verified-beta/release.json"))["versionCode"])')"
           "$aapt" dump badging verified-beta/WEEX-IA-Trader-release.apk | grep -E "^package: name='com.wilito.weexautotrader' versionCode='$VERIFIED_VERSION'"
       - uses: actions/upload-artifact@v4
         with:

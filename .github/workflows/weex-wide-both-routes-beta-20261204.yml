@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
           test "$GITHUB_REF" = "refs/heads/qa/wide-both-routes-beta-20261204"
-          test "$(cat requests/weex-wide-both-routes-beta-20261204.txt)" = "OWNER_AUTHORIZED_VOLUNTARY_WIDE_BOTH_ROUTES_BETA_V1=3139619fe1589cfe33c4ecf97cdd5610d00ba333:47427808332:47428516418"
+          test "$(cat requests/weex-wide-both-routes-beta-20261204.txt)" = "OWNER_AUTHORIZED_VOLUNTARY_WIDE_BOTH_ROUTES_BETA_V2=3139619fe1589cfe33c4ecf97cdd5610d00ba333:47429415032:47429627003"
           test -n "$GH_TOKEN"
           python3 - <<'PY'
           import json,os,time,urllib.request
@@ -39,8 +39,8 @@ jobs:
               with urllib.request.urlopen(req,timeout=30) as r:return json.load(r)
           deadline=time.monotonic()+110*60
           for rid,head,name,step in (
-              (47427808332,"c6c695906dfab49e5613a1a4c6033cb97cb948d6","WEEX both routes one private signed STOP hotfix after exact ART and JUnit NO OTA","Canonical private signed build only"),
-              (47428516418,"30cddd9d1d20d5d6e812cb07f2e830d83d75e073","WEEX both routes exact signed APK upgrade NO OTA","Run actual signed production in-place update and MainActivity ART"),
+              (47429415032,"0931ac5a434b707d44f8bc9d27b2725583b22566","WEEX both routes one private signed STOP hotfix after exact ART and JUnit NO OTA","Canonical private signed build only"),
+              (47429627003,"8247b7ac4a729ba1ca0feb7fe396f98e875c2cc8","WEEX both routes exact signed APK upgrade NO OTA","Run actual signed production in-place update and MainActivity ART"),
           ):
               while True:
                   r=get("runs/"+str(rid))
@@ -56,14 +56,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          run-id: 47428516418
+          run-id: 47429627003
           github-token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           name: WEEX-wide-both-routes-signed-upgrade-evidence
           path: verified-evidence
       - uses: actions/download-artifact@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          run-id: 47427808332
+          run-id: 47429415032
           github-token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           name: WEEX-wide-both-routes-private-candidate
           path: verified-beta
@@ -87,14 +87,14 @@ jobs:
           assert m["signerSha256"]==e["signerSha256"]=="5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6"
           assert m["sizeBytes"]==e["sizeBytes"]==p.stat().st_size and 1000000<p.stat().st_size<150000000
           assert e["baseline"]==31380032 and e["offlineSignedUpgradePassed"] is True and e["realDeviceAccepted"] is False and e["published"] is False
-          assert e["buildRun"]==47427808332 and e["buildHead"]=="c6c695906dfab49e5613a1a4c6033cb97cb948d6"
-          assert e["upgradeRun"]==47428516418 and e["upgradeHead"]=="30cddd9d1d20d5d6e812cb07f2e830d83d75e073"
+          assert e["buildRun"]==47429415032 and e["buildHead"]=="0931ac5a434b707d44f8bc9d27b2725583b22566"
+          assert e["upgradeRun"]==47429627003 and e["upgradeHead"]=="8247b7ac4a729ba1ca0feb7fe396f98e875c2cc8"
           assert type(e["buildArtifactId"]) is int and re.fullmatch(r"sha256:[0-9a-f]{64}",e["buildArtifactDigest"])
           url="https://api.github.com/repos/"+os.environ["SOURCE_REPO"]+"/actions/artifacts/"+str(e["buildArtifactId"])
           req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"weex-ota-ledger"})
           with urllib.request.urlopen(req,timeout=30) as r: artifact=json.load(r)
           assert artifact["name"]=="WEEX-wide-both-routes-private-candidate" and not artifact["expired"] and artifact["digest"]==e["buildArtifactDigest"]
-          assert artifact["workflow_run"]["id"]==47427808332
+          assert artifact["workflow_run"]["id"]==47429415032
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("version="+str(m["versionCode"])+"\nsha="+actual+"\n")
           with open(os.environ["GITHUB_ENV"],"a") as f:f.write("VERIFIED_VERSION="+str(m["versionCode"])+"\n")
           PY
@@ -165,8 +165,8 @@ jobs:
           Signer original: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
           Package: com.wilito.weexautotrader
           Fuente: 3139619fe1589cfe33c4ecf97cdd5610d00ba333
-          Build: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47427808332
-          Auditoría y actualización: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47428516418
+          Build: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47429415032
+          Auditoría y actualización: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47429627003
           EOF
           gh release create "v$VERSION" beta/WEEX-IA-Trader-release.apk --repo "$GITHUB_REPOSITORY" --target main --title "WEEX IA Trader BETA de prueba - v$VERSION" --notes-file /tmp/pr287-notes.txt --draft --prerelease=false --latest=false
           id="$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"

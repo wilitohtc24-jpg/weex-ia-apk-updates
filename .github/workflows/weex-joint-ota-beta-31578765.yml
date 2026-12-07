@@ -1,0 +1,260 @@
+# Owner-authorized voluntary BETA, NOT stable functional acceptance.
+# Publish only after exact signed APK independent audit and in-place Android PASS.
+name: WEEX joint voluntary public beta OTA 31578765
+on:
+  push:
+    branches: [qa/joint-ota-beta-31578765]
+    paths: [requests/weex-joint-ota-beta-31578765.txt]
+permissions:
+  contents: read
+concurrency:
+  group: weex-public-beta-ota-promotion
+  cancel-in-progress: false
+jobs:
+  verify:
+    outputs:
+      version: ${{ steps.exact.outputs.version }}
+      sha: ${{ steps.exact.outputs.sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    env:
+      SOURCE_REPO: wilitohtc24-jpg/weex-auto-trader-android
+      GH_TOKEN: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require successful exact private build and signed upgrade
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
+          test "$GITHUB_REF" = "refs/heads/qa/joint-ota-beta-31578765"
+          test "$(cat requests/weex-joint-ota-beta-31578765.txt)" = "OWNER_AUTHORIZED_VOLUNTARY_JOINT_OTA_BETA_V1=5eb5a146c586f570397b536701d88d03cff3c85f:47724046885:47724467903"
+          test -n "$GH_TOKEN"
+          python3 - <<'PY'
+          import json,os,time,urllib.request
+          def get(path):
+              req=urllib.request.Request("https://api.github.com/repos/"+os.environ["SOURCE_REPO"]+"/actions/"+path,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"weex-ota-ledger"})
+              with urllib.request.urlopen(req,timeout=30) as r:return json.load(r)
+          deadline=time.monotonic()+110*60
+          for rid,head,name,step in (
+              (47724046885,"5eb5a146c586f570397b536701d88d03cff3c85f","WEEX post-beta integral private candidate - exact QA gate - NO OTA","Canonical materialization, unit tests, release signing and verification"),
+              (47724467903,"69f67e2d5c7f634ec51b578ee5823253f0317304","WEEX post-beta exact signed upgrade 5729ab2 NO OTA","Run actual signed production in-place update and MainActivity ART"),
+          ):
+              while True:
+                  r=get("runs/"+str(rid))
+                  assert r["head_sha"]==head and r["name"]==name
+                  if r["status"]=="completed":
+                      assert r["conclusion"]=="success","PRIVATE_QA_FAILED"
+                      break
+                  assert r["status"] in {"queued","in_progress","requested","waiting","pending"} and time.monotonic()<deadline
+                  print("WAIT_EXACT_PRIVATE_QA",rid,r["status"],flush=True)
+                  time.sleep(30)
+              assert any(j["conclusion"]=="success" and any(s["name"]==step and s["conclusion"]=="success" for s in j["steps"]) for j in get("runs/"+str(rid)+"/jobs?per_page=100")["jobs"])
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          run-id: 47724467903
+          github-token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          name: WEEX-post-beta-signed-upgrade-evidence-5729ab2
+          path: verified-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          run-id: 47724046885
+          github-token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          name: WEEX-joint-private-candidate-47724046885
+          path: verified-beta
+      - name: Verify original signer, hash and package of exact artifact
+        id: exact
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib,os,re,urllib.request
+          d=Path("verified-beta")
+          p=d/"WEEX-IA-Trader-release.apk"
+          m=json.loads((d/"release.json").read_text())
+          e=json.loads(Path("verified-evidence/ledger-upgrade-evidence.json").read_text())
+          with p.open("rb") as f: actual=hashlib.file_digest(f,"sha256").hexdigest()
+          assert actual==m["sha256"]==e["sha256"]=="085084e913218dfa1280ec062bb2a0f248f19bf57de658b9d8cdcee00bffb403"
+          assert m["versionCode"]==31578765 and p.stat().st_size==64104977
+          assert m["sourceCommit"]==e["sourceCommit"]=="5eb5a146c586f570397b536701d88d03cff3c85f"
+          assert type(m["versionCode"]) is int and 31555708<m["versionCode"]<=2100000000 and m["versionCode"]==e["versionCode"]
+          assert m["packageName"]=="com.wilito.weexautotrader"
+          assert m["signerSha256"]==e["signerSha256"]=="5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6"
+          assert m["sizeBytes"]==e["sizeBytes"]==p.stat().st_size and 1000000<p.stat().st_size<150000000
+          assert e["baseline"]==31555708 and e["offlineSignedUpgradePassed"] is True and e["realDeviceAccepted"] is False and e["published"] is False
+          assert e["buildRun"]==47724046885 and e["buildHead"]=="5eb5a146c586f570397b536701d88d03cff3c85f"
+          assert e["upgradeRun"]==47724467903 and e["upgradeHead"]=="69f67e2d5c7f634ec51b578ee5823253f0317304"
+          assert e["buildArtifactId"]==16019397212 and e["buildArtifactDigest"]=="sha256:c7b55a33dde9b3118c2ee060c774910c4704d977ca97dbc6f97b993697f34151"
+          url="https://api.github.com/repos/"+os.environ["SOURCE_REPO"]+"/actions/artifacts/"+str(e["buildArtifactId"])
+          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"weex-ota-ledger"})
+          with urllib.request.urlopen(req,timeout=30) as r: artifact=json.load(r)
+          assert artifact["name"]=="WEEX-joint-private-candidate-47724046885" and not artifact["expired"] and artifact["digest"]==e["buildArtifactDigest"]
+          assert artifact["workflow_run"]["id"]==47724046885
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("version="+str(m["versionCode"])+"\nsha="+actual+"\n")
+          with open(os.environ["GITHUB_ENV"],"a") as f:f.write("VERIFIED_VERSION="+str(m["versionCode"])+"\n")
+          PY
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          signer="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$signer" verify --verbose --print-certs verified-beta/WEEX-IA-Trader-release.apk > /tmp/pr287-cert.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          vals=re.findall(r"(?mi)^\s*(?:Signer\s+#\d+|Signer\s+\([^\r\n)]*\)|V\d+(?:\.\d+)?\s+Signer:)\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",Path("/tmp/pr287-cert.txt").read_text())
+          assert {v.replace(":","").lower() for v in vals}=={"5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6"}
+          PY
+          VERIFIED_VERSION="$(python3 -c 'import json; print(json.load(open("verified-beta/release.json"))["versionCode"])')"
+          "$aapt" dump badging verified-beta/WEEX-IA-Trader-release.apk | grep -E "^package: name='com.wilito.weexautotrader' versionCode='$VERIFIED_VERSION'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-joint-ota-sim-beta-apk
+          path: verified-beta/WEEX-IA-Trader-release.apk
+          if-no-files-found: error
+          retention-days: 1
+  promote:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.verify.outputs.sha }}
+      VERSION: ${{ needs.verify.outputs.version }}
+      BASELINE: "31555708"
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-joint-ota-sim-beta-apk
+          path: beta
+      - name: Publish exact manual opt-in SIM beta, never latest OTA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
+          test "$GITHUB_REF" = "refs/heads/qa/joint-ota-beta-31578765"
+          test "$VERSION" = "31578765"
+          test "$SHA" = "085084e913218dfa1280ec062bb2a0f248f19bf57de658b9d8cdcee00bffb403"
+          printf '%s  %s\n' "$SHA" beta/WEEX-IA-Trader-release.apk | sha256sum -c -
+          test "$(stat -c %s beta/WEEX-IA-Trader-release.apk)" = "64104977"
+          tag="beta-sim-$VERSION"
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = "v$BASELINE"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 1; fi
+          cat > /tmp/joint-beta-notes.txt <<EOF
+          WEEX IA Trader — prueba pública voluntaria, SOLO SIMULACIÓN.
+          Incluye seis bloques de recuperación del cerebro: memoria, fuentes, fechas, contexto externo, aprendizaje colectivo y cadencia de conexiones, además de correcciones acumuladas de entradas y protección pendientes de prueba de campo.
+          Pruebas Kotlin/JUnit y actualización offline en emulador aprobadas.
+          NO certificada para REAL: protección efectiva en WEEX y retención en teléfono físico pendientes.
+          No instalar con posiciones REAL abiertas ni usar dinero real para experimentar.
+          Detener el bot y seleccionar SIM antes de actualizar. No desinstalar ni borrar datos.
+          Descarga manual opt-in; no sustituye el canal OTA estable ni habilita nuevas funciones REAL.
+          No se garantiza rentabilidad.
+
+          VersionCode: $VERSION
+          SHA-256: $SHA
+          Bytes: 64104977
+          EOF
+          gh release create "$tag" beta/WEEX-IA-Trader-release.apk --repo "$GITHUB_REPOSITORY" --target main --title "WEEX IA Trader BETA SIM $VERSION - descarga voluntaria" --notes-file /tmp/joint-beta-notes.txt --draft --prerelease --latest=false
+          id="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" > /tmp/joint-beta-draft.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          x=json.loads(Path("/tmp/joint-beta-draft.json").read_text())
+          assert x["draft"] and x["prerelease"] and x["tag_name"]=="beta-sim-"+os.environ["VERSION"]
+          assert "SOLO SIMULACIÓN" in x["body"] and "WEEX_OTA_RELEASE_APPROVED_V1" not in x["body"]
+          assert len(x["assets"])==1
+          a=x["assets"][0]
+          assert a["name"]=="WEEX-IA-Trader-release.apk" and a["state"]=="uploaded"
+          assert a["digest"]=="sha256:"+os.environ["SHA"] and a["size"]==64104977
+          PY
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = "v$BASELINE"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > /tmp/joint-beta-published.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          x=json.loads(Path("/tmp/joint-beta-published.json").read_text())
+          assert not x["draft"] and x["prerelease"] and x["published_at"]
+          assert x["tag_name"]=="beta-sim-"+os.environ["VERSION"]
+          assert "WEEX_OTA_RELEASE_APPROVED_V1" not in x["body"] and len(x["assets"])==1
+          assert x["assets"][0]["digest"]=="sha256:"+os.environ["SHA"] and x["assets"][0]["size"]==64104977
+          print("JOINT_MANUAL_PUBLIC_SIM_BETA_VERIFIED",x["html_url"])
+          PY
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = "v$BASELINE"
+      - name: Stage exact signed voluntary SIM beta for existing OTA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
+          test "$GITHUB_REF" = "refs/heads/qa/joint-ota-beta-31578765"
+          test "$VERSION" = "31578765"
+          test "$SHA" = "085084e913218dfa1280ec062bb2a0f248f19bf57de658b9d8cdcee00bffb403"
+          printf '%s  %s\n' "$SHA" beta/WEEX-IA-Trader-release.apk | sha256sum -c -
+          test "$(stat -c %s beta/WEEX-IA-Trader-release.apk)" = "64104977"
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = "v$BASELINE"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/beta-sim-$VERSION" > /tmp/previous-manual-beta.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          x=json.loads(Path("/tmp/previous-manual-beta.json").read_text())
+          assert not x["draft"] and x["prerelease"] and x["published_at"]
+          assert len(x["assets"])==1 and x["assets"][0]["digest"]=="sha256:"+os.environ["SHA"] and x["assets"][0]["size"]==64104977
+          PY
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 1; fi
+          cat > /tmp/joint-ota-notes.txt <<EOF
+          WEEX_OTA_RELEASE_APPROVED_V1
+          WEEX_OTA_PUBLIC_TEST_BETA_V1
+          WEEX_JOINT_VOLUNTARY_BETA_20261207_V1
+
+          BETA voluntaria para todos, SOLO SIMULACIÓN. No certificada para REAL.
+          Detener el bot y seleccionar SIM antes de actualizar; no actualizar con posiciones REAL abiertas.
+          No desinstalar ni borrar datos. La instalación requiere confirmación de Android.
+          Incluye seis bloques de recuperación del cerebro: memoria, fuentes, fechas, contexto externo, aprendizaje colectivo y cadencia de conexiones, además de correcciones acumuladas de entradas y protección pendientes de prueba de campo.
+          Código materializado, Kotlin/JUnit y actualización firmada offline en emulador aprobados.
+          Pendiente: protección efectiva contra WEEX, aceptación en teléfono físico y requisitos completos.
+          La versión anterior no muestra estas notas en su botón Actualizar; comunicar la advertencia a los usuarios.
+          No se garantiza rentabilidad ni se certifica el uso REAL. No es release definitiva.
+          El marcador OTA autoriza exclusivamente la distribución voluntaria de esta beta.
+
+          VersionCode: $VERSION
+          APK SHA-256: $SHA
+          Bytes: 64104977
+          Signer original: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+          Build: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47724046885
+          Upgrade offline: https://github.com/wilitohtc24-jpg/weex-auto-trader-android/actions/runs/47724467903
+          EOF
+          gh release create "v$VERSION" beta/WEEX-IA-Trader-release.apk --repo "$GITHUB_REPOSITORY" --target main --title "WEEX IA Trader BETA SOLO SIM - NO REAL - v$VERSION" --notes-file /tmp/joint-ota-notes.txt --draft --prerelease=false --latest=false
+          id="$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" > /tmp/joint-ota-draft.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          x=json.loads(Path("/tmp/joint-ota-draft.json").read_text())
+          assert x["draft"] and not x["prerelease"] and x["tag_name"]=="v"+os.environ["VERSION"]
+          assert "WEEX_OTA_PUBLIC_TEST_BETA_V1" in x["body"] and "WEEX_OTA_RELEASE_APPROVED_V1" in x["body"] and "SOLO SIMULACIÓN" in x["body"] and os.environ["SHA"] in x["body"]
+          assert len(x["assets"])==1
+          a=x["assets"][0]
+          assert a["name"]=="WEEX-IA-Trader-release.apk" and a["state"]=="uploaded" and a["digest"]=="sha256:"+os.environ["SHA"] and a["size"]==64104977
+          PY
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = "v$BASELINE"
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > /tmp/joint-ota-published.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          x=json.loads(Path("/tmp/joint-ota-published.json").read_text())
+          assert x["tag_name"]=="v"+os.environ["VERSION"] and not x["draft"] and not x["prerelease"] and x["published_at"]
+          assert "BETA SOLO SIM" in x["name"] and "WEEX_OTA_RELEASE_APPROVED_V1" in x["body"] and "WEEX_OTA_PUBLIC_TEST_BETA_V1" in x["body"] and os.environ["SHA"] in x["body"]
+          assert len(x["assets"])==1
+          a=x["assets"][0]
+          assert a["name"]=="WEEX-IA-Trader-release.apk" and a["state"]=="uploaded" and a["digest"]=="sha256:"+os.environ["SHA"] and a["size"]==64104977
+          assert a["browser_download_url"]=="https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/releases/download/v"+os.environ["VERSION"]+"/WEEX-IA-Trader-release.apk"
+          print("JOINT_VOLUNTARY_SIM_BETA_OTA_LATEST_VERIFIED")
+          PY

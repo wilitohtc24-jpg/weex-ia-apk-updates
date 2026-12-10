@@ -1,0 +1,206 @@
+name: WEEX exact manual cost origin offline debug DEX and ART no release
+on:
+  push:
+    branches: [qa/weex-durable-ack-canonical-20261210]
+    paths: ['.github/workflows/weex-manual-cost-origin-offline-art-20261210.yml']
+permissions:
+  contents: read
+jobs:
+  canonical-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    env:
+      SOURCE_SHA: 88feb103aded3b095b70db3e4bba13f73bd6cf53
+      WEEX_ALLOW_DIRECT_PUBLISH: "false"
+      WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
+      WEEX_QA_OWNER_INTEGRATION: "1"
+      WEEX_ART_QA_EXPORT_MATERIALIZED: "1"
+      WEEX_ART_QA_EXPORT_DIR: /tmp/weex-durable-ack-art-source
+    steps:
+      - name: Checkout immutable private source read-only
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: 88feb103aded3b095b70db3e4bba13f73bd6cf53
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseReceiptStore.kt)" = 8e27fb54d65818977ba46f1d6c852624b33fa92c
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseReceiptPolicyTest.kt)" = c199552072850066aa34422dfdae3a05a035b973
+          test "$(git hash-object ci/patch_real_profit_protection_parity.py)" = 4c344fe731ec68a3011e8bd1871adafad90f720e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealClosedResearchBackground.kt)" = 7f4a2a41063b848188be4a23ada57647bac6aa16
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = e7e923c5c4f57dc2bb32a490316490405ad179cd
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Diagnostics.kt)" = 0f4f899d23ad4f5b22171c518ce56d663244932e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicy.kt)" = 81ed6b68ca9d6f8e71a06d0dc972b8b791e69adf
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealClosedResearchRotationTest.kt)" = 6679536ea117530b19d627988aa1ec61ef7be530
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicyTest.kt)" = d0760b19b2d3d527ddb780f8bd0fdd33d77c168a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollector.kt)" = dca2c9b033adaa73e9656d84463ece3992667344
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollectorTest.kt)" = dd3c1fc131089c0a49be7aae3e7fbe71b42d0616
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopJournalCodec.kt)" = 51de8dfa2ac950ba371108148442fa47644deeea
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = f217e9cecdb26d23bbb124820ac7ee8acb7a9e15
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopSignedCreateSender.kt)" = af270501098410bb8499c1511ea706b344a089b4
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = f11b1f97a43c117818f68528aeae3121500825d6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicy.kt)" = ceef673a3bdb63de06b80328402c56477c974d2d
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicyTest.kt)" = 952ff373000bccb2a77d02d8cec83a3eea58b0dc
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseSignedResearch.kt)" = ed04507dff923d2eaa9a8bbbb96de6212cd5b412
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseOriginResearch.kt)" = 77673e68151b49ee183692cdc5f3d4bfcc4051de
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseOriginResearchTest.kt)" = a8e2408ba2ee0935a998d9dc9b0abc963b42ae37
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseSignedResearchTest.kt)" = 4bf984aa863abe335c291accbf8c101f33b51adf
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Prepare pinned SDK and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          ANDROID_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          echo "ANDROID_HOME=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          curl -fL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$RUNNER_TEMP/kotlin.zip" | sha256sum -c -
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          printf '%s  %s\n' '31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26' "$RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools/kotlinc/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Canonical Android QA (only fixed result markers; no private source logs)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+          log="$RUNNER_TEMP/weex-private-qa.log"
+          trap 'rm -f "$log"' EXIT
+          set +e
+          python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "WEEX_PRIVATE_CANONICAL_QA_FAILED"
+            grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" && echo "ANDROID_JUNIT_STAGE_FAILED" || true
+            grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_FAILED' "$log" && echo "CANONICAL_SOURCE_STAGE_FAILED" || true
+            exit "$rc"
+          fi
+          grep -qF 'WEEX_AUDIT_JUNIT_PASS:' "$log"
+          grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_PASS:' "$log"
+          test -z "$(find app/build/outputs -type f -name '*.apk' -print -quit 2>/dev/null || true)"
+          echo "WEEX_EXACT_SOURCE_CANONICAL_ANDROID_QA_PASS_NO_APK_NO_OTA"
+      - name: Assemble disposable debug APK from exact tested source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$WEEX_ART_QA_EXPORT_DIR/build.gradle.kts"
+          test -d "$WEEX_ART_QA_EXPORT_DIR/main"
+          rsync -a --delete "$WEEX_ART_QA_EXPORT_DIR/main/" app/src/main/
+          cp "$WEEX_ART_QA_EXPORT_DIR/build.gradle.kts" app/build.gradle.kts
+          # Never import the real release signing key.
+          test ! -e app/weex-ia-signing.jks
+          keytool -genkeypair -keystore app/weex-ia-signing.jks -storepass android -keypass android -alias weexia -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=OFFLINE-DURABLE-ACK-TEST-ONLY,O=NEVER-RELEASE' >/dev/null 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("app/build.gradle.kts")
+          s=p.read_text()
+          a='abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,'abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))',1))
+          PY
+          log="$RUNNER_TEMP/weex-debug-assemble.log"
+          trap 'rm -f "$log"' EXIT
+          if ! gradle --no-daemon --console=plain :app:assembleDebug >"$log" 2>&1; then
+            echo WEEX_DISPOSABLE_DEBUG_ASSEMBLY_FAILED
+            exit 1
+          fi
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          echo WEEX_DISPOSABLE_DEBUG_DEX_PASS_NO_RELEASE
+      - name: Prepare proven KVM setup and offline smoke runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > /tmp/weex-durable-ack-art-offline.sh <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          log="$RUNNER_TEMP/weex-art-smoke"
+          mkdir -p "$log"
+          trap 'rm -rf "$log"' EXIT
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          echo WEEX_EMULATOR_BOOT_VERIFIED
+          adb shell svc wifi disable
+          adb shell svc data disable
+          # Use the supported connectivity shell command, not a protected
+          # broadcast from shell UID. Require actual offline state before install.
+          adb shell cmd connectivity airplane-mode enable >/dev/null
+          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          test "$(adb shell settings get global wifi_on | tr -d '\r')" = 0
+          test "$(adb shell settings get global mobile_data | tr -d '\r')" = 0
+          # An active default network would defeat isolation. Do not launch.
+          adb shell dumpsys connectivity >"$log/connectivity.log"
+          grep -Eq 'Active default network: (none|null)' "$log/connectivity.log" || {
+            echo WEEX_EMULATOR_DEFAULT_NETWORK_NOT_CONFIRMED_ABSENT
+            exit 1
+          }
+          echo WEEX_EMULATOR_OFFLINE_BEFORE_INSTALL
+          adb shell input keyevent 82
+          APP=app/build/outputs/apk/debug/app-debug.apk
+          PKG=com.wilito.weexautotrader
+          adb install "$APP" >"$log/install.log" 2>&1
+          echo WEEX_DISPOSABLE_INSTALL_PASS
+          launch_check() {
+            adb logcat -c
+            if ! adb shell am start -W -n "$PKG/.LauncherActivity" >"$log/launch.log" 2>&1; then
+              echo WEEX_DISPOSABLE_LAUNCH_COMMAND_FAILED
+              return 1
+            fi
+            if ! grep -q 'Status: ok' "$log/launch.log"; then
+              echo WEEX_DISPOSABLE_LAUNCH_STATUS_FAILED
+              return 1
+            fi
+            sleep 8
+            if ! test -n "$(adb shell pidof "$PKG" | tr -d '\r')"; then
+              echo WEEX_DISPOSABLE_PROCESS_ABSENT
+              return 1
+            fi
+            adb logcat -d -b crash >"$log/crash.log"
+            if grep -Eq 'FATAL EXCEPTION|VerifyError' "$log/crash.log"; then
+              echo WEEX_DISPOSABLE_ART_CRASH
+              return 1
+            fi
+          }
+          launch_check
+          echo WEEX_DISPOSABLE_FIRST_LAUNCH_PASS
+          adb shell am force-stop "$PKG"
+          adb install -r "$APP" >"$log/reinstall.log" 2>&1
+          echo WEEX_DISPOSABLE_REINSTALL_PASS
+          launch_check
+          echo WEEX_DISPOSABLE_ART_LAUNCH_REINSTALL_PASS_NO_RELEASE_NO_OTA
+          SH
+          chmod 700 /tmp/weex-durable-ack-art-offline.sh
+      - name: Boot and test using the historically successful emulator runner
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          cores: 2
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash /tmp/weex-durable-ack-art-offline.sh

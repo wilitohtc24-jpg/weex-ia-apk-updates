@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Inspect known failed CircleCI job using existing read token
         env:
-          CIRCLECI_READ_TOKEN: ${{ secrets.CIRCLECI_READ_TOKEN }}
+          CIRCLECI_READ_TOKEN: ${{ secrets.WEEX_CIRCLECI_ARTIFACT_READ_TOKEN }}
         shell: bash
         run: |
           python3 - <<'PY'

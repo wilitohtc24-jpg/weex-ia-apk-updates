@@ -108,49 +108,73 @@ jobs:
           fi
           test -s app/build/outputs/apk/debug/app-debug.apk
           echo WEEX_DISPOSABLE_DEBUG_DEX_PASS_NO_RELEASE
-      - name: Offline emulator launch and reinstall (disposable debug signer only)
+      - name: Prepare proven KVM setup and offline smoke runner
         shell: bash
         run: |
           set -euo pipefail
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
-          "$SDKMANAGER" --install "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
-          AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
-          echo no | "$AVDMANAGER" create avd -n weex-offline-test -k "system-images;android-35;google_apis;x86_64" --force >/dev/null
           test -e /dev/kvm
-          sudo chmod a+rw /dev/kvm
-          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          emulator -avd weex-offline-test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          pid=$!
-          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$pid" 2>/dev/null || true; rm -f "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/weex-launch.log" "$RUNNER_TEMP/weex-crash.log"' EXIT
-          timeout 180 adb wait-for-device
-          for n in $(seq 1 120); do
-            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
-            sleep 2
-          done
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > /tmp/weex-durable-ack-art-offline.sh <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          log="$RUNNER_TEMP/weex-art-smoke"
+          mkdir -p "$log"
+          trap 'rm -rf "$log"' EXIT
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          echo WEEX_EMULATOR_BOOT_VERIFIED
           adb shell svc wifi disable
           adb shell svc data disable
-          adb shell cmd connectivity airplane-mode enable
+          adb shell settings put global airplane_mode_on 1
+          adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null
           test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          echo WEEX_EMULATOR_OFFLINE_BEFORE_INSTALL
           adb shell input keyevent 82
           APP=app/build/outputs/apk/debug/app-debug.apk
           PKG=com.wilito.weexautotrader
-          adb install "$APP" >/dev/null
+          adb install "$APP" >"$log/install.log" 2>&1
+          echo WEEX_DISPOSABLE_INSTALL_PASS
           launch_check() {
             adb logcat -c
-            adb shell am start -W -n "$PKG/.LauncherActivity" >"$RUNNER_TEMP/weex-launch.log"
-            grep -q 'Status: ok' "$RUNNER_TEMP/weex-launch.log"
+            if ! adb shell am start -W -n "$PKG/.LauncherActivity" >"$log/launch.log" 2>&1; then
+              echo WEEX_DISPOSABLE_LAUNCH_COMMAND_FAILED
+              return 1
+            fi
+            if ! grep -q 'Status: ok' "$log/launch.log"; then
+              echo WEEX_DISPOSABLE_LAUNCH_STATUS_FAILED
+              return 1
+            fi
             sleep 8
-            test -n "$(adb shell pidof "$PKG" | tr -d '\r')"
-            adb logcat -d -b crash >"$RUNNER_TEMP/weex-crash.log"
-            if grep -Eq 'FATAL EXCEPTION|VerifyError' "$RUNNER_TEMP/weex-crash.log"; then
+            if ! test -n "$(adb shell pidof "$PKG" | tr -d '\r')"; then
+              echo WEEX_DISPOSABLE_PROCESS_ABSENT
+              return 1
+            fi
+            adb logcat -d -b crash >"$log/crash.log"
+            if grep -Eq 'FATAL EXCEPTION|VerifyError' "$log/crash.log"; then
               echo WEEX_DISPOSABLE_ART_CRASH
               return 1
             fi
           }
           launch_check
+          echo WEEX_DISPOSABLE_FIRST_LAUNCH_PASS
           adb shell am force-stop "$PKG"
-          adb install -r "$APP" >/dev/null
+          adb install -r "$APP" >"$log/reinstall.log" 2>&1
+          echo WEEX_DISPOSABLE_REINSTALL_PASS
           launch_check
           echo WEEX_DISPOSABLE_ART_LAUNCH_REINSTALL_PASS_NO_RELEASE_NO_OTA
+          SH
+          chmod 700 /tmp/weex-durable-ack-art-offline.sh
+      - name: Boot and test using the historically successful emulator runner
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          cores: 2
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash /tmp/weex-durable-ack-art-offline.sh

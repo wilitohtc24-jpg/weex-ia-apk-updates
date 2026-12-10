@@ -1,0 +1,74 @@
+name: WEEX CircleCI exact job diagnostics metadata only
+on:
+  push:
+    branches: [qa/weex-durable-ack-canonical-20261210]
+    paths: ['.github/workflows/weex-circleci-failure-metadata-20261210.yml']
+permissions: {}
+jobs:
+  inspect-ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect known failed CircleCI job using existing read token
+        env:
+          CIRCLECI_READ_TOKEN: ${{ secrets.CIRCLECI_READ_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          token=os.environ.get("CIRCLECI_READ_TOKEN","")
+          if not token:
+              print("CIRCLECI_READ_TOKEN_NOT_AVAILABLE")
+              raise SystemExit(1)
+          base="https://circleci.com/api/v2"
+          project="gh/wilitohtc24-jpg/weex-auto-trader-android"
+          workflow="c072156f-21ad-42d8-a554-eda86489dd68"
+          target="784ae32e-3a31-416d-8c4a-348bf4984030"
+          source="dfbae57a1a1fa9589ad81d1f42be058c4badf1e5"
+          def read(url,label):
+              req=urllib.request.Request(url,headers={"Circle-Token":token,"Accept":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  print(label+"_HTTP_"+str(e.code))
+              except Exception:
+                  print(label+"_UNAVAILABLE")
+              return None
+          def safe(label,v,allowed):
+              print(label+"="+(v if isinstance(v,str) and v in allowed else "OTHER"))
+          wf=read(base+"/workflow/"+workflow,"WORKFLOW")
+          if not wf: raise SystemExit(1)
+          safe("WORKFLOW_STATUS",wf.get("status"),{"success","failed","error","canceled","running","on_hold"})
+          pipe=read(base+"/pipeline/"+wf["pipeline_id"],"PIPELINE")
+          if not pipe or (pipe.get("vcs") or {}).get("revision")!=source:
+              print("EXACT_PIPELINE_UNVERIFIED")
+              raise SystemExit(1)
+          print("EXACT_PIPELINE_VERIFIED")
+          jobs=read(base+"/workflow/"+workflow+"/job","WORKFLOW_JOBS")
+          rows=[j for j in (jobs or {}).get("items",[]) if j.get("id")==target and j.get("name")=="qa_durable_ack_canonical_android"]
+          if len(rows)!=1: print("EXACT_JOB_UNVERIFIED");raise SystemExit(1)
+          j=rows[0]
+          number=j.get("job_number")
+          if type(number)!=int or number<=0: raise SystemExit(1)
+          print("JOB_NUMBER="+str(number))
+          safe("JOB_STATUS",j.get("status"),{"success","failed","canceled","running","not_run","infrastructure_fail","timedout"})
+          detail=read(base+"/project/"+project+"/job/"+str(number),"JOB_DETAIL")
+          if detail:
+              print("JOB_MESSAGE_COUNT="+str(len(detail.get("messages") or [])))
+          # Legacy read-only job endpoint may expose step state. Never emit
+          # step names, command/output text, credentials, or artifact URLs.
+          old=read("https://circleci.com/api/v1.1/project/github/wilitohtc24-jpg/weex-auto-trader-android/"+str(number),"JOB_STEPS")
+          if old:
+              safe("JOB_OUTCOME",old.get("outcome"),{"success","failed","canceled","timedout","infrastructure_fail","no_tests"})
+              steps=old.get("steps") or []
+              print("STEP_COUNT="+str(len(steps)))
+              for i,step in enumerate(steps):
+                  for a in step.get("actions") or []:
+                      if a.get("status") in {"failed","timedout","infrastructure_fail","canceled"}:
+                          name=str(a.get("name","")).lower()
+                          stage="CHECKOUT" if "checkout" in name else "CANONICAL_QA" if "canonical exact-source" in name else "SETUP" if any(x in name for x in ("setup","spin up","initialize")) else "OTHER"
+                          print("FAILED_STAGE="+stage)
+                          safe("FAILED_STEP_STATUS",a.get("status"),{"failed","timedout","infrastructure_fail","canceled"})
+          print("CIRCLECI_METADATA_INSPECTED_NO_SOURCE_NO_SECRETS")
+          PY

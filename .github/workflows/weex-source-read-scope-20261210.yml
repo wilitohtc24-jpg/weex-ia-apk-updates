@@ -1,0 +1,42 @@
+name: WEEX private source read permission check
+on:
+  push:
+    branches: [qa/weex-durable-ack-canonical-20261210]
+    paths: ['.github/workflows/weex-source-read-scope-20261210.yml']
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check existing source token without exposing source or credentials
+        env:
+          SOURCE_READ_TOKEN: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,urllib.request,urllib.error,json
+          token=os.environ.get("SOURCE_READ_TOKEN","")
+          if not token:
+              print("WEEX_SOURCE_READ_SECRET_NOT_AVAILABLE")
+              raise SystemExit(1)
+          sha="753af0fe5b4959db2f9b92d143e6965f58e49cd7"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          endpoint="https://api.github.com/repos/wilitohtc24-jpg/weex-auto-trader-android/commits/"+sha
+          req=urllib.request.Request(endpoint,headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"})
+          try:
+              with opener.open(req,timeout=20) as response:
+                  d=json.load(response)
+              if d.get("sha")!=sha:
+                  print("WEEX_SOURCE_READ_EXACT_SHA_UNVERIFIED")
+                  raise SystemExit(1)
+              print("WEEX_SOURCE_READ_EXACT_SHA_OK")
+          except urllib.error.HTTPError as error:
+              print("WEEX_SOURCE_READ_HTTP_"+str(error.code))
+              raise SystemExit(1)
+          except Exception:
+              print("WEEX_SOURCE_READ_UNAVAILABLE")
+              raise SystemExit(1)
+          PY

@@ -141,20 +141,32 @@ jobs:
           trap 'rm -rf "$log"' EXIT
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           echo WEEX_EMULATOR_BOOT_VERIFIED
+          # Reuse the Dec 9 successful signed upgrade offline setup. No
+          # protected airplane broadcast from the unprivileged shell UID.
           adb shell svc wifi disable
           adb shell svc data disable
-          # Use the supported connectivity shell command, not a protected
-          # broadcast from shell UID. Require actual offline state before install.
-          adb shell cmd connectivity airplane-mode enable >/dev/null
-          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-          test "$(adb shell settings get global wifi_on | tr -d '\r')" = 0
-          test "$(adb shell settings get global mobile_data | tr -d '\r')" = 0
-          # An active default network would defeat isolation. Do not launch.
-          adb shell dumpsys connectivity >"$log/connectivity.log"
-          grep -Eq 'Active default network: (none|null)' "$log/connectivity.log" || {
-            echo WEEX_EMULATOR_DEFAULT_NETWORK_NOT_CONFIRMED_ABSENT
+          adb shell settings put global airplane_mode_on 1
+          # Radio shutdown and default-network removal are asynchronous.
+          # Give the OS time to converge; never install before verification.
+          offline=0
+          for attempt in $(seq 1 30); do
+            plane="$(adb shell settings get global airplane_mode_on | tr -d '\r')"
+            wifi="$(adb shell settings get global wifi_on | tr -d '\r')"
+            data="$(adb shell settings get global mobile_data | tr -d '\r')"
+            adb shell dumpsys connectivity >"$log/connectivity.log"
+            if [ "$plane" = 1 ] && [ "$wifi" = 0 ] && [ "$data" = 0 ] && grep -Eq 'Active default network: (none|null)[[:space:]]*$' "$log/connectivity.log"; then
+              offline=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$offline" != 1 ]; then
+            [ "$plane" = 1 ] || echo WEEX_EMULATOR_AIRPLANE_NOT_CONFIRMED
+            [ "$wifi" = 0 ] || echo WEEX_EMULATOR_WIFI_NOT_CONFIRMED_OFF
+            [ "$data" = 0 ] || echo WEEX_EMULATOR_MOBILE_DATA_NOT_CONFIRMED_OFF
+            grep -Eq 'Active default network: (none|null)[[:space:]]*$' "$log/connectivity.log" || echo WEEX_EMULATOR_DEFAULT_NETWORK_NOT_CONFIRMED_ABSENT
             exit 1
-          }
+          fi
           echo WEEX_EMULATOR_OFFLINE_BEFORE_INSTALL
           adb shell input keyevent 82
           APP=app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,61 @@
+name: WEEX private runner failure metadata only
+on:
+  push:
+    branches: [qa/weex-durable-ack-canonical-20261210]
+    paths: ['.github/workflows/weex-private-runner-failure-metadata-20261210.yml']
+permissions: {}
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Classify exact failed job annotations without exposing any private content
+        env:
+          SOURCE_READ_TOKEN: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error, json
+          token=os.environ.get("SOURCE_READ_TOKEN","")
+          if not token:
+              print("PRIVATE_READ_TOKEN_UNAVAILABLE")
+              raise SystemExit(1)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          base="https://api.github.com/repos/wilitohtc24-jpg/weex-auto-trader-android"
+          def read(path,label):
+              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"})
+              try:
+                  with opener.open(req,timeout=15) as res:
+                      return json.load(res)
+              except urllib.error.HTTPError as e:
+                  print(label+"_HTTP_"+str(e.code))
+              except Exception:
+                  print(label+"_UNAVAILABLE")
+              return None
+          categories={
+              "BILLING_OR_PAYMENT":("billing","payment","spending limit","spending cap","budget"),
+              "MINUTES_OR_QUOTA":("minutes","quota","usage limit","allowance","credit"),
+              "RUNNER_CAPACITY":("runner unavailable","no runner","capacity","provision","infrastructure","hosted runner"),
+              "POLICY_OR_PERMISSION":("policy","permission","not allowed","disabled","forbidden"),
+              "ACCOUNT_OR_SUBSCRIPTION":("account","subscription","plan"),
+              "WORKFLOW_CONFIG":("invalid workflow","workflow syntax","invalid yaml"),
+              "ACTION_OR_CHECKOUT":("checkout","download action","action is not allowed"),
+          }
+          count=0
+          for job in (149299791200,149309107352,148847874417):
+              label="JOB_"+str(job)
+              rows=read("/check-runs/"+str(job)+"/annotations",label)
+              if not isinstance(rows,list):
+                  continue
+              print(label+"_ANNOTATION_COUNT="+str(len(rows)))
+              count+=len(rows)
+              for row in rows[:20]:
+                  if not isinstance(row,dict): continue
+                  content=" ".join(str(row.get(k,"")) for k in ("title","message","raw_details")).lower()
+                  found=[key for key,terms in categories.items() if any(term in content for term in terms)]
+                  print(label+"_CATEGORY="+(",".join(found) or "UNKNOWN"))
+          print("PRIVATE_RUNNER_METADATA_ONLY_DONE")
+          if count==0: raise SystemExit(1)
+          PY

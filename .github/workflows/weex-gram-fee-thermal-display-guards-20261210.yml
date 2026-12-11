@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: e35f14ff5c44e73af7a873264329df9d7217fa28
+      SOURCE_SHA: dac8d0743c04e7bfb2482e0f05c83adee73d4b9a
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: e35f14ff5c44e73af7a873264329df9d7217fa28
+          ref: dac8d0743c04e7bfb2482e0f05c83adee73d4b9a
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -75,10 +75,11 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationStopRouteTest.kt)" = 360b590de5a8e3853aaf7249871b4dde90787fec
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationPositionProof.kt)" = 26c6bcc5163488dc7563c35b675f7779a7a3bf91
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationPositionProofTest.kt)" = b90442edb4b9ade105f955932399231c9e80acd1
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationStopTrial.kt)" = 560ae53e6ae23b6e613c81ae63bcf6d090db5973
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationStopTrial.kt)" = 6538bc63aeda7adab5a2cf31e0b76875c59ef40b
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationOriginalPairPolicyTest.kt)" = a83311b4c036d110db4dee4012dd0e31a685c6f8
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialStopOfflineLab.kt)" = 933593c81310a7dad93f83d0f2e85df7b0d1c4a4
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialStopOfflineLabTest.kt)" = 8b643d5dfe6b2d9cf9caa594f64635aa728edc26
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialStopOfflineLab.kt)" = 18bba307d77f00d41e7d7648cac582198bcf0513
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialStopOfflineLabTest.kt)" = 39beacdd5e81cd6be05ed441edf80e93c584bd7b
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 17a4fed074d4596ac604f621d9600e6c12c14da2
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -202,6 +203,7 @@ jobs:
           PY
             exit "$rc"
           fi
+          grep -qF 'OFFLINE_STOP_LAB_REQUIRED_JUNIT_PASS:' "$log"
           grep -qF 'WEEX_AUDIT_JUNIT_PASS:' "$log"
           grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_PASS:' "$log"
           test -z "$(find app/build/outputs -type f -name '*.apk' -print -quit 2>/dev/null || true)"

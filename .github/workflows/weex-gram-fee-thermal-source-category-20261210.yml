@@ -1,0 +1,140 @@
+name: WEEX GRAM fee thermal exact source failure categories no APK
+on:
+  push:
+    branches: [qa/weex-durable-ack-canonical-20261210]
+    paths: ['.github/workflows/weex-gram-fee-thermal-source-category-20261210.yml']
+permissions:
+  contents: read
+jobs:
+  canonical-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SOURCE_SHA: 79316b774f46ef3bfcdcd00b89c315b4e9fed138
+      WEEX_ALLOW_DIRECT_PUBLISH: "false"
+      WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
+      WEEX_QA_OWNER_INTEGRATION: "1"
+    steps:
+      - name: Checkout immutable private source read-only
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: 79316b774f46ef3bfcdcd00b89c315b4e9fed138
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseReceiptStore.kt)" = 8e27fb54d65818977ba46f1d6c852624b33fa92c
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseReceiptPolicyTest.kt)" = c199552072850066aa34422dfdae3a05a035b973
+          test "$(git hash-object ci/patch_real_profit_protection_parity.py)" = 4c344fe731ec68a3011e8bd1871adafad90f720e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealClosedResearchBackground.kt)" = 7f4a2a41063b848188be4a23ada57647bac6aa16
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = d80b8542420bc7740be32b4d4ccb342b1df0c60d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Diagnostics.kt)" = 399734f530b0207dea8ce347a30c99633e6057bf
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicy.kt)" = 81ed6b68ca9d6f8e71a06d0dc972b8b791e69adf
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealClosedResearchRotationTest.kt)" = 6679536ea117530b19d627988aa1ec61ef7be530
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicyTest.kt)" = d0760b19b2d3d527ddb780f8bd0fdd33d77c168a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollector.kt)" = dca2c9b033adaa73e9656d84463ece3992667344
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollectorTest.kt)" = dd3c1fc131089c0a49be7aae3e7fbe71b42d0616
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopJournalCodec.kt)" = 51de8dfa2ac950ba371108148442fa47644deeea
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = f217e9cecdb26d23bbb124820ac7ee8acb7a9e15
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopSignedCreateSender.kt)" = af270501098410bb8499c1511ea706b344a089b4
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = f11b1f97a43c117818f68528aeae3121500825d6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicy.kt)" = ceef673a3bdb63de06b80328402c56477c974d2d
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicyTest.kt)" = 952ff373000bccb2a77d02d8cec83a3eea58b0dc
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseSignedResearch.kt)" = ed04507dff923d2eaa9a8bbbb96de6212cd5b412
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseOriginResearch.kt)" = 77673e68151b49ee183692cdc5f3d4bfcc4051de
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseOriginResearchTest.kt)" = a8e2408ba2ee0935a998d9dc9b0abc963b42ae37
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseSignedResearchTest.kt)" = 4bf984aa863abe335c291accbf8c101f33b51adf
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStrictApiRatePolicy.kt)" = 43ba628124d13e815b95721226c7c189342bad5c
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexPrivateApi.kt)" = dbf346c769d65d423e2bc1fb8b176587a83affc2
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = ce45bd6684b09e3fe374fffed01dbf1561b0f82b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WideStopPreflightDiagnostic.kt)" = 8ab6dfe042c15b44c0f6ba70b79854becf7fede6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ContinuousNetProfitStrictApiRatePolicyTest.kt)" = 93dc2e6d396521d245a52e7e8145c7826dd0b348
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MainActivity.kt)" = ec8ba0847f9629ca1c77b1d4b7ff7f366f8b470d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRatchetCoordinator.kt)" = 02fb2e44054fa543e6a0686997c3eff38cd7efac
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ResearchHub.kt)" = d73544c343b0fbcd4b3f9d231fc6cb07e6a973e8
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Prepare pinned SDK and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          ANDROID_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          echo "ANDROID_HOME=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          curl -fL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$RUNNER_TEMP/kotlin.zip" | sha256sum -c -
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          printf '%s  %s\n' '31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26' "$RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools/kotlinc/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Canonical Android QA (only fixed result markers; no private source logs)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+          log="$RUNNER_TEMP/weex-private-qa.log"
+          trap 'rm -f "$log"' EXIT
+          set +e
+          python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "WEEX_PRIVATE_CANONICAL_QA_FAILED"
+            grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" && echo "ANDROID_JUNIT_STAGE_FAILED" || true
+            grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_FAILED' "$log" && echo "CANONICAL_SOURCE_STAGE_FAILED" || true
+            # Only fixed categories and bounded counts leave the private source job.
+            python3 - "$log" <<'PY'
+          import re,sys
+          from pathlib import Path
+          data=Path(sys.argv[1]).read_text(errors="replace")
+          # Classify the failing source guard without emitting private paths or source.
+          context="\n".join(line for line in data.splitlines() if line.startswith("PRESIGN_FAILURE_CONTEXT "))
+          for name,pattern in (
+              ("SOURCE_BACKUP_GUARD",r"backup|respaldo|compact",),
+              ("SOURCE_THERMAL_GUARD",r"thermal|temperature|temperatura",),
+              ("SOURCE_RESEARCH_GUARD",r"research|swarm|collective",),
+              ("SOURCE_ANCHOR_MISSING",r"anchor|MISSING_ANCHOR|not found",),
+              ("SOURCE_ASSERTION",r"AssertionError",),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,context,re.I)))))
+
+          for name,pattern in (
+              ("KOTLIN_ERROR_COUNT",r"WEEX_AUDIT_KOTLIN_ERROR_COUNT=(\d+)"),
+              ("JUNIT_FAILED_COUNT",r"WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT=(\d+)"),
+          ):
+              m=re.search(pattern,data)
+              if m: print(name+"="+str(min(int(m.group(1)),10000)))
+          for name,pattern in (
+              ("KOTLIN_MAIN_ACTIVITY",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*MainActivity\.kt"),
+              ("KOTLIN_UNRESOLVED_REFERENCE",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*[Uu]nresolved reference"),
+              ("KOTLIN_TYPE_MISMATCH",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*[Tt]ype mismatch"),
+              ("FEE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*ContinuousNetProfitStrictApiRatePolicyTest"),
+              ("RESOURCE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*DeviceResourcePolicy"),
+              ("GRADLE_DAEMON_FAILURE",r"Gradle build daemon disappeared|DaemonDisappearedException"),
+              ("GRADLE_DEPENDENCY_FAILURE",r"Could not resolve all|Could not download|Could not GET"),
+              ("GRADLE_MEMORY_FAILURE",r"OutOfMemoryError|Java heap space"),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,data)))))
+          PY
+            exit "$rc"
+          fi
+          grep -qF 'WEEX_AUDIT_JUNIT_PASS:' "$log"
+          grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_PASS:' "$log"
+          test -z "$(find app/build/outputs -type f -name '*.apk' -print -quit 2>/dev/null || true)"
+          echo "WEEX_EXACT_SOURCE_CANONICAL_ANDROID_QA_PASS_NO_APK_NO_OTA"

@@ -1,7 +1,7 @@
-name: WEEX independent Demo screen Android QA no APK
+name: WEEX Demo authentication diagnosis Android QA no APK
 on:
   push:
-    branches: [qa/weex-demo-stable-screen-20261211]
+    branches: [qa/weex-demo-auth-diagnostic-20261211]
     paths: ['.github/workflows/weex-gram-fee-thermal-display-guards-20261210.yml']
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 013891284ff2b33fbc1331907e9219945ae978e8
+      SOURCE_SHA: 2456204790413bac0fade8a4b10fa882a278ddd0
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 013891284ff2b33fbc1331907e9219945ae978e8
+          ref: 2456204790413bac0fade8a4b10fa882a278ddd0
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -63,8 +63,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/DeviceResourcePolicy.kt)" = d6e224a8d99a60526622beafc73dbd8a66508e89
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/DeviceResourcePolicyTest.kt)" = 0f590b2831e8faffbe1ab6985a0d0fc9e23bd131
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedNetCostStudyPolicyTest.kt)" = c3c788d81c2072a38d54f8a3a553ea1887a7cf27
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnly.kt)" = e752f234ccd78bc49a09fbc8be8b017cec1c479a
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnlyRouteTest.kt)" = 4cfbc7eb501743d1142a548c82847f80389164a9
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnly.kt)" = d0213140709e753ca6d85d637ea1fc5a13cf14a6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnlyRouteTest.kt)" = fb3c1d2f09acffd2f889e38ae8836cd6d28b209b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationProbePanel.kt)" = a46a05d1dda69b80e14ae32e63c11eb85125f49d
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexVenueContractComparison.kt)" = 3d3b1a4b75632593780a5aee7df536bd1ebab8d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexVenueContractComparisonTest.kt)" = badb309d5ab91c82e4f7bc8d8d1032fd04687a64

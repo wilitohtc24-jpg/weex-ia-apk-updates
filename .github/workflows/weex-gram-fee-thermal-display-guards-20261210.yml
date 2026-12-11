@@ -1,7 +1,7 @@
-name: WEEX fee net and stop proposal replay Android QA no APK
+name: WEEX fee net STOP replay dependency diagnostic Android QA no APK
 on:
   push:
-    branches: [qa/weex-fee-net-stop-replay-20261211]
+    branches: [qa/weex-fee-net-stop-dependency-diagnostic-20261211]
     paths: ['.github/workflows/weex-gram-fee-thermal-display-guards-20261210.yml']
 permissions:
   contents: read
@@ -137,6 +137,35 @@ jobs:
               ("GRADLE_MEMORY_FAILURE",r"OutOfMemoryError|Java heap space"),
           ):
               print(name+"="+str(int(bool(re.search(pattern,data)))))
+          # Classify only fixed, public dependency families and network failures.
+          # Do not print raw exception messages, URLs, paths or source.
+          patterns=(
+              ("DEP_GOOGLE_MAVEN",r"dl\.google\.com|maven\.google\.com"),
+              ("DEP_MAVEN_CENTRAL",r"repo\.maven\.apache\.org|repo1\.maven\.org"),
+              ("DEP_PLUGIN_PORTAL",r"plugins\.gradle\.org|plugins-artifacts\.gradle\.org"),
+              ("DEP_HTTP_403",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+403"),
+              ("DEP_HTTP_429",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+429"),
+              ("DEP_HTTP_5XX",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+5[0-9]{2}"),
+              ("DEP_TIMEOUT",r"(?i)timed? out|timeout|SocketTimeoutException"),
+              ("DEP_TLS",r"(?i)SSLHandshakeException|PKIX path|TLS handshake"),
+              ("DEP_DNS",r"(?i)UnknownHostException|could not resolve host|name resolution"),
+              ("DEP_MISSING_ARTIFACT",r"(?i)could not find |was not found in any"),
+              ("DEP_ANDROID_GRADLE_PLUGIN",r"com\.android\.tools\.build:gradle|com\.android\.application"),
+              ("DEP_KOTLIN",r"org\.jetbrains\.kotlin"),
+              ("DEP_ANDROIDX",r"androidx\."),
+              ("DEP_LITERT",r"litertlm-android|com\.google\.ai\.edge"),
+              ("DEP_ONNX",r"onnxruntime-android"),
+              ("DEP_MLKIT",r"com\.google\.mlkit"),
+          )
+          # Restrict artifact names to the failure excerpts (not ordinary build output).
+          lines=data.splitlines()
+          relevant=set()
+          for i,line in enumerate(lines):
+              if re.search(r"(?i)could not (?:resolve|download|GET|HEAD|find)|status code|UnknownHostException|SSLHandshakeException|timed out",line):
+                  relevant.update(range(max(0,i-2),min(len(lines),i+8)))
+          diagnostic="\n".join(lines[i] for i in sorted(relevant))
+          for name,pattern in patterns:
+              print(name+"="+str(int(bool(re.search(pattern,diagnostic)))))
           PY
             exit "$rc"
           fi

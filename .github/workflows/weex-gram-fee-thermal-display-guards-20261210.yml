@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 931e7e2c7b1a9019941d33b49b9ff30f04b55650
+      SOURCE_SHA: e35f14ff5c44e73af7a873264329df9d7217fa28
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 931e7e2c7b1a9019941d33b49b9ff30f04b55650
+          ref: e35f14ff5c44e73af7a873264329df9d7217fa28
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -42,7 +42,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopJournalCodec.kt)" = 51de8dfa2ac950ba371108148442fa47644deeea
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = f217e9cecdb26d23bbb124820ac7ee8acb7a9e15
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopSignedCreateSender.kt)" = af270501098410bb8499c1511ea706b344a089b4
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = f11b1f97a43c117818f68528aeae3121500825d6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = be636e1746c62ab1dfaf4e401669d45eb61c48f8
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicy.kt)" = ceef673a3bdb63de06b80328402c56477c974d2d
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicyTest.kt)" = 952ff373000bccb2a77d02d8cec83a3eea58b0dc
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseSignedResearch.kt)" = ed04507dff923d2eaa9a8bbbb96de6212cd5b412

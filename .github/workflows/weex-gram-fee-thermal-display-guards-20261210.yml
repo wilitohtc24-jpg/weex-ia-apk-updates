@@ -1,7 +1,7 @@
-name: WEEX contract compatibility bounded dependency retry Android QA no APK
+name: WEEX shared production simulation STOP wire protocol Android QA no APK
 on:
   push:
-    branches: [qa/weex-contract-compatibility-rate-limit-retry-20261211]
+    branches: [qa/weex-shared-stop-wire-protocol-20261211]
     paths: ['.github/workflows/weex-gram-fee-thermal-display-guards-20261210.yml']
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: a8d8dca9add10b3efc155e3abcd30f93755e4c27
+      SOURCE_SHA: 0ca5ac8c6de0d7b2e4abdc21f6c8036da2b0cb98
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: a8d8dca9add10b3efc155e3abcd30f93755e4c27
+          ref: 0ca5ac8c6de0d7b2e4abdc21f6c8036da2b0cb98
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -68,6 +68,9 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationProbePanel.kt)" = b255847d254c25a4cd35eee26b9d012695f37c1d
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexVenueContractComparison.kt)" = 3d3b1a4b75632593780a5aee7df536bd1ebab8d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexVenueContractComparisonTest.kt)" = badb309d5ab91c82e4f7bc8d8d1032fd04687a64
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopWireProtocol.kt)" = af87edc2da7cfc3601c4dec38fdd65fb764e2fa2
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexTradeActionsApi.kt)" = 6c21be4562fb3cfb70d87579740e046867c6dd5b
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopWireProtocolTest.kt)" = 515e3a44d1b9746de3eda1329b1e17d1f5c80d24
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

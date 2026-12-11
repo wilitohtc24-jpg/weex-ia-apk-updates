@@ -1,7 +1,7 @@
-name: WEEX simulation REAL contract compatibility Android QA no APK
+name: WEEX contract compatibility bounded dependency retry Android QA no APK
 on:
   push:
-    branches: [qa/weex-sim-real-contract-comparison-20261211]
+    branches: [qa/weex-contract-compatibility-rate-limit-retry-20261211]
     paths: ['.github/workflows/weex-gram-fee-thermal-display-guards-20261210.yml']
 permissions:
   contents: read
@@ -101,10 +101,27 @@ jobs:
           export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
           log="$RUNNER_TEMP/weex-private-qa.log"
           trap 'rm -f "$log"' EXIT
-          set +e
-          python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
-          rc=$?
-          set -e
+          # Repeat the exact canonical gate only on a verified transient dependency 429.
+          # No public cache/artifact export, no version change, no test bypass.
+          for attempt in 1 2; do
+            set +e
+            python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then break; fi
+            if [ "$attempt" -eq 1 ] &&
+               grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" &&
+               grep -qE 'Could not resolve all|Could not download|Could not GET' "$log" &&
+               grep -qiE '(status code|HTTP(/[0-9.]+)?|response code)[: ]+429' "$log" &&
+               grep -qF 'WEEX_AUDIT_KOTLIN_ERROR_COUNT=0' "$log" &&
+               grep -qF 'WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT=0' "$log"; then
+              echo "DEPENDENCY_HTTP_429_RETRY_EXACT_SOURCE_ONCE"
+              sleep 90
+              test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+              continue
+            fi
+            break
+          done
           if [ "$rc" -ne 0 ]; then
             echo "WEEX_PRIVATE_CANONICAL_QA_FAILED"
             grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" && echo "ANDROID_JUNIT_STAGE_FAILED" || true

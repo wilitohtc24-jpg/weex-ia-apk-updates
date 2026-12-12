@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: a67d6a529b510fd67fc4d8d14455eee3183263d4
+      SOURCE_SHA: 6b2245cf5c5df760ea9610c6b4117d62645eee88
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: a67d6a529b510fd67fc4d8d14455eee3183263d4
+          ref: 6b2245cf5c5df760ea9610c6b4117d62645eee88
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -32,8 +32,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexRealFundingRequestWindowPolicy.kt)" = 121c4955a6585a9e92ae89da704eeab8e5e65cee
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexRealFundingRequestWindowPolicyTest.kt)" = 967170a6c912835dd02b3a38a21aaac6e6c81fab
           test "$(git hash-object ci/patch_weex_funding_ledger.py)" = 98d86b5d125032fe4bfd6ff18ffb3a9229102de8
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPrivateCloseRestResearch.kt)" = 0753ff4be12056a0446a53d60eac8ec8236c4561
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPrivateCloseRestResearchPolicyTest.kt)" = e2360ffb157cb06669935264a32e11bb4fe5a1bc
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPrivateCloseRestResearch.kt)" = b159e3113af1301697447becccfe88ba2c76d453
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPrivateCloseRestResearchPolicyTest.kt)" = 14aca593a3114b6e852738bcc091869f01f70c17
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAppliedExperienceArchivePolicyTest.kt)" = cbe73bf3bf802d90de0e7ad667972185cf25e41b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealContinuousNetProfitRuntimeDiagnostics.kt)" = 435123df240e2016a2280d29bc79370fd8741518
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealContinuousNetProfitRuntimeDiagnosticsTest.kt)" = 3b112daa6a177697ae85d3a68f76bb83113547ac

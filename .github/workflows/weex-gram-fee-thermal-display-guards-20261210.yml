@@ -148,6 +148,22 @@ jobs:
           data=Path(sys.argv[1]).read_text(errors="replace")
           # Classify the failing source guard without emitting private paths or source.
           context="\n".join(line for line in data.splitlines() if line.startswith("PRESIGN_FAILURE_CONTEXT "))
+          # Only bounded line numbers and names of existing CI scripts.
+          # No source excerpts, assertion arguments, request bodies or secrets.
+          hits=re.findall(r"WEEX_RELEASE_ERRTRAP line=(\d+) rc=(\d+)",data)
+          for line,rc in hits[:4]:
+              print("SOURCE_ERRTRAP_LINE="+str(int(line))+" RC="+str(int(rc)))
+          known={p.name for p in Path("ci").glob("*.py")}
+          names=re.findall(r'\b(?:test|verify|patch|apply)_[A-Za-z0-9_]+\.py\b',context)
+          for name in list(dict.fromkeys(n for n in names if n in known))[:8]:
+              print("SOURCE_GUARD_SCRIPT="+name)
+          for name,pattern in (
+              ("SOURCE_UI_ANCHOR",r"MainActivity|learningStatus|produceState|resultsForeground"),
+              ("SOURCE_BACKUP_FIXTURE",r"test_final_atomic_compact_backup_compat_v2"),
+              ("SOURCE_PYTHON_SYNTAX",r"SyntaxError|IndentationError"),
+              ("SOURCE_RELEASE_FREEZE",r"source.freeze|fidelity|fingerprint"),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,context,re.I)))))
           for name,pattern in (
               ("SOURCE_BACKUP_GUARD",r"backup|respaldo|compact",),
               ("SOURCE_THERMAL_GUARD",r"thermal|temperature|temperatura",),

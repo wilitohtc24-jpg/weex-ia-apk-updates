@@ -1,0 +1,233 @@
+name: WEEX brain STOP and historical learning Android QA no APK
+on:
+  push:
+    branches: [qa/weex-brain-stop-learning-20261212]
+    paths: ['.github/workflows/weex-brain-stop-learning-20261212.yml']
+permissions:
+  contents: read
+jobs:
+  canonical-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SOURCE_SHA: 7c19a331fc793f6d9eddee9d4b03ff5d088da932
+      WEEX_ALLOW_DIRECT_PUBLISH: "false"
+      WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
+      WEEX_QA_OWNER_INTEGRATION: "1"
+    steps:
+      - name: Checkout immutable private source read-only
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: 7c19a331fc793f6d9eddee9d4b03ff5d088da932
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealContinuousNetProfitRuntimeDiagnostics.kt)" = 435123df240e2016a2280d29bc79370fd8741518
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealContinuousNetProfitRuntimeDiagnosticsTest.kt)" = 3b112daa6a177697ae85d3a68f76bb83113547ac
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseReceiptStore.kt)" = 8e27fb54d65818977ba46f1d6c852624b33fa92c
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseReceiptPolicyTest.kt)" = c199552072850066aa34422dfdae3a05a035b973
+          test "$(git hash-object ci/patch_real_profit_protection_parity.py)" = 4c344fe731ec68a3011e8bd1871adafad90f720e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealClosedResearchBackground.kt)" = a3797aede22e98c90ade485f44169bbe072e5b82
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = d80b8542420bc7740be32b4d4ccb342b1df0c60d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Diagnostics.kt)" = 6d6e963b25c06d165b290e708131a0faa252b043
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicy.kt)" = 81ed6b68ca9d6f8e71a06d0dc972b8b791e69adf
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealClosedResearchRotationTest.kt)" = 234d25e323d684295a41d858482bf7c5df7464ed
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCloseJournalReconciliationPolicyTest.kt)" = d0760b19b2d3d527ddb780f8bd0fdd33d77c168a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollector.kt)" = dca2c9b033adaa73e9656d84463ece3992667344
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollectorTest.kt)" = dd3c1fc131089c0a49be7aae3e7fbe71b42d0616
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopJournalCodec.kt)" = 51de8dfa2ac950ba371108148442fa47644deeea
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = 674383859c7ce154ac04bbe68e1f528fad13a5b6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopSignedCreateSender.kt)" = af270501098410bb8499c1511ea706b344a089b4
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = be636e1746c62ab1dfaf4e401669d45eb61c48f8
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicy.kt)" = ceef673a3bdb63de06b80328402c56477c974d2d
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicyTest.kt)" = 952ff373000bccb2a77d02d8cec83a3eea58b0dc
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseSignedResearch.kt)" = ed04507dff923d2eaa9a8bbbb96de6212cd5b412
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealManualCloseOriginResearch.kt)" = 77673e68151b49ee183692cdc5f3d4bfcc4051de
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseOriginResearchTest.kt)" = a8e2408ba2ee0935a998d9dc9b0abc963b42ae37
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseSignedResearchTest.kt)" = 4bf984aa863abe335c291accbf8c101f33b51adf
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStrictApiRatePolicy.kt)" = 72891d31887ee3e819ae50657b067a73738c67eb
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexPrivateApi.kt)" = 1673c39a1a934fd3c98cbd74efd27a3b23156ce0
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = deedceb724b564b28d0f23f5937b4b8e9245b507
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WideStopPreflightDiagnostic.kt)" = 8ab6dfe042c15b44c0f6ba70b79854becf7fede6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ContinuousNetProfitStrictApiRatePolicyTest.kt)" = 2d73fab0c7da55556c310632312d5b639908cb70
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MainActivity.kt)" = 6736cd4ed57d712fac1cde1d85d39585fdc0a613
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRatchetCoordinator.kt)" = 02fb2e44054fa543e6a0686997c3eff38cd7efac
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ResearchHub.kt)" = d73544c343b0fbcd4b3f9d231fc6cb07e6a973e8
+          test "$(git hash-object ci/patch_collective_resync.py)" = 774605c9ff8c82c7813311d86c34ef15a2452796
+          test "$(git hash-object ci/test_ai_presence_shared_home_clock_v2.py)" = fed41fb77b894a095dbdeab079bd4d9f0cca8c7e
+          test "$(git hash-object ci/patch_final_atomic_sqlite_backup_v1.py)" = 5b704128f657e9e87b18fc382cc57723da16342f
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/DeviceResourcePolicy.kt)" = d6e224a8d99a60526622beafc73dbd8a66508e89
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/DeviceResourcePolicyTest.kt)" = 0f590b2831e8faffbe1ab6985a0d0fc9e23bd131
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedNetCostStudyPolicyTest.kt)" = c3c788d81c2072a38d54f8a3a553ea1887a7cf27
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnly.kt)" = 667960c91990dcb950b56e7fc2f5690046366036
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnlyRouteTest.kt)" = 7ef877307ccadc17614e41afffb4664061d09a32
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationProbePanel.kt)" = 369bdb1972933f866169296abf1ea95ab6781972
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexVenueContractComparison.kt)" = 3d3b1a4b75632593780a5aee7df536bd1ebab8d2
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexVenueContractComparisonTest.kt)" = badb309d5ab91c82e4f7bc8d8d1032fd04687a64
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopWireProtocol.kt)" = af87edc2da7cfc3601c4dec38fdd65fb764e2fa2
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexTradeActionsApi.kt)" = 6c21be4562fb3cfb70d87579740e046867c6dd5b
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopWireProtocolTest.kt)" = 515e3a44d1b9746de3eda1329b1e17d1f5c80d24
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationStopTransport.kt)" = 498b579e759c94a083c85b951e6b792af9084030
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationStopRouteTest.kt)" = 360b590de5a8e3853aaf7249871b4dde90787fec
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationPositionProof.kt)" = 26c6bcc5163488dc7563c35b675f7779a7a3bf91
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationPositionProofTest.kt)" = b90442edb4b9ade105f955932399231c9e80acd1
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationStopTrial.kt)" = e577669076a7bb78b151c1c0f13e983d006e4f2a
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationOriginalPairPolicyTest.kt)" = 49b675266430a3023490229545805c49cffe00a4
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialStopOfflineLab.kt)" = 18bba307d77f00d41e7d7648cac582198bcf0513
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialStopOfflineLabTest.kt)" = 39beacdd5e81cd6be05ed441edf80e93c584bd7b
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 46208d9b441bceac23d71ff39c23460a83a8b7e9
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRawPagePolicy.kt)" = 11050f70a044ae39fba69174782ec9380a2936de
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRecoveryPolicy.kt)" = ea05de5cc4436f2d4467fc5c8188c4a896b5bfc6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopRecoveryPolicyTest.kt)" = 6e9bb6d5005d6af02f2cfd98ffbf66011c84d338
+          test "$(git hash-object ci/verify_real_home_signed_portfolio_v1.py)" = eba7956bfc8046aab885f7f138609a6242d9b664
+          test "$(git hash-object ci/verify_native_chart_position_identity_v1.py)" = 4646a7842867bb015218b70492e746033f3ddf5d
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Prepare pinned SDK and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          ANDROID_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          echo "ANDROID_HOME=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          curl -fL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          printf '%s  %s\n' 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714' "$RUNNER_TEMP/kotlin.zip" | sha256sum -c -
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          printf '%s  %s\n' '31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26' "$RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/tools"
+          unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools/kotlinc/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/gradle-8.10.2/bin" >> "$GITHUB_PATH"
+      - name: Canonical Android QA (only fixed result markers; no private source logs)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+          log="$RUNNER_TEMP/weex-private-qa.log"
+          trap 'rm -f "$log"' EXIT
+          # Repeat the exact canonical gate only on a verified transient dependency 429.
+          # No public cache/artifact export, no version change, no test bypass.
+          for attempt in 1 2; do
+            set +e
+            python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then break; fi
+            if [ "$attempt" -eq 1 ] &&
+               grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" &&
+               grep -qE 'Could not resolve all|Could not download|Could not GET' "$log" &&
+               grep -qiE '(status code|HTTP(/[0-9.]+)?|response code)[: ]+429' "$log" &&
+               grep -qF 'WEEX_AUDIT_KOTLIN_ERROR_COUNT=0' "$log" &&
+               grep -qF 'WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT=0' "$log"; then
+              echo "DEPENDENCY_HTTP_429_RETRY_EXACT_SOURCE_ONCE"
+              sleep 90
+              test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+              continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "WEEX_PRIVATE_CANONICAL_QA_FAILED"
+            grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" && echo "ANDROID_JUNIT_STAGE_FAILED" || true
+            grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_FAILED' "$log" && echo "CANONICAL_SOURCE_STAGE_FAILED" || true
+            # Only fixed categories and bounded counts leave the private source job.
+            python3 - "$log" <<'PY'
+          import re,sys
+          from pathlib import Path
+          data=Path(sys.argv[1]).read_text(errors="replace")
+          # Classify the failing source guard without emitting private paths or source.
+          context="\n".join(line for line in data.splitlines() if line.startswith("PRESIGN_FAILURE_CONTEXT "))
+          # Only bounded line numbers and names of existing CI scripts.
+          # No source excerpts, assertion arguments, request bodies or secrets.
+          hits=re.findall(r"WEEX_RELEASE_ERRTRAP line=(\d+) rc=(\d+)",data)
+          for line,rc in hits[:4]:
+              print("SOURCE_ERRTRAP_LINE="+str(int(line))+" RC="+str(int(rc)))
+          known={p.name for p in Path("ci").glob("*.py")}
+          names=re.findall(r'\b(?:test|verify|patch|apply)_[A-Za-z0-9_]+\.py\b',context)
+          for name in list(dict.fromkeys(n for n in names if n in known))[:8]:
+              print("SOURCE_GUARD_SCRIPT="+name)
+          for name,pattern in (
+              ("SOURCE_UI_ANCHOR",r"MainActivity|learningStatus|produceState|resultsForeground"),
+              ("SOURCE_BACKUP_FIXTURE",r"test_final_atomic_compact_backup_compat_v2"),
+              ("SOURCE_PYTHON_SYNTAX",r"SyntaxError|IndentationError"),
+              ("SOURCE_RELEASE_FREEZE",r"source.freeze|fidelity|fingerprint"),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,context,re.I)))))
+          for name,pattern in (
+              ("SOURCE_BACKUP_GUARD",r"backup|respaldo|compact",),
+              ("SOURCE_THERMAL_GUARD",r"thermal|temperature|temperatura",),
+              ("SOURCE_RESEARCH_GUARD",r"research|swarm|collective",),
+              ("SOURCE_ANCHOR_MISSING",r"anchor|MISSING_ANCHOR|not found",),
+              ("SOURCE_ASSERTION",r"AssertionError",),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,context,re.I)))))
+
+          for name,pattern in (
+              ("KOTLIN_ERROR_COUNT",r"WEEX_AUDIT_KOTLIN_ERROR_COUNT=(\d+)"),
+              ("JUNIT_FAILED_COUNT",r"WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT=(\d+)"),
+          ):
+              m=re.search(pattern,data)
+              if m: print(name+"="+str(min(int(m.group(1)),10000)))
+          for name,pattern in (
+              ("KOTLIN_MAIN_ACTIVITY",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*MainActivity\.kt"),
+              ("KOTLIN_UNRESOLVED_REFERENCE",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*[Uu]nresolved reference"),
+              ("KOTLIN_TYPE_MISMATCH",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*[Tt]ype mismatch"),
+              ("FEE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*ContinuousNetProfitStrictApiRatePolicyTest"),
+              ("RESOURCE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*DeviceResourcePolicy"),
+              ("GRADLE_DAEMON_FAILURE",r"Gradle build daemon disappeared|DaemonDisappearedException"),
+              ("GRADLE_DEPENDENCY_FAILURE",r"Could not resolve all|Could not download|Could not GET"),
+              ("GRADLE_MEMORY_FAILURE",r"OutOfMemoryError|Java heap space"),
+          ):
+              print(name+"="+str(int(bool(re.search(pattern,data)))))
+          # Classify only fixed, public dependency families and network failures.
+          # Do not print raw exception messages, URLs, paths or source.
+          patterns=(
+              ("DEP_GOOGLE_MAVEN",r"dl\.google\.com|maven\.google\.com"),
+              ("DEP_MAVEN_CENTRAL",r"repo\.maven\.apache\.org|repo1\.maven\.org"),
+              ("DEP_PLUGIN_PORTAL",r"plugins\.gradle\.org|plugins-artifacts\.gradle\.org"),
+              ("DEP_HTTP_403",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+403"),
+              ("DEP_HTTP_429",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+429"),
+              ("DEP_HTTP_5XX",r"(?i)(?:status code|HTTP(?:/[\d.]+)?|response code)[: ]+5[0-9]{2}"),
+              ("DEP_TIMEOUT",r"(?i)timed? out|timeout|SocketTimeoutException"),
+              ("DEP_TLS",r"(?i)SSLHandshakeException|PKIX path|TLS handshake"),
+              ("DEP_DNS",r"(?i)UnknownHostException|could not resolve host|name resolution"),
+              ("DEP_MISSING_ARTIFACT",r"(?i)could not find |was not found in any"),
+              ("DEP_ANDROID_GRADLE_PLUGIN",r"com\.android\.tools\.build:gradle|com\.android\.application"),
+              ("DEP_KOTLIN",r"org\.jetbrains\.kotlin"),
+              ("DEP_ANDROIDX",r"androidx\."),
+              ("DEP_LITERT",r"litertlm-android|com\.google\.ai\.edge"),
+              ("DEP_ONNX",r"onnxruntime-android"),
+              ("DEP_MLKIT",r"com\.google\.mlkit"),
+          )
+          # Restrict artifact names to the failure excerpts (not ordinary build output).
+          lines=data.splitlines()
+          relevant=set()
+          for i,line in enumerate(lines):
+              if re.search(r"(?i)could not (?:resolve|download|GET|HEAD|find)|status code|UnknownHostException|SSLHandshakeException|timed out",line):
+                  relevant.update(range(max(0,i-2),min(len(lines),i+8)))
+          diagnostic="\n".join(lines[i] for i in sorted(relevant))
+          for name,pattern in patterns:
+              print(name+"="+str(int(bool(re.search(pattern,diagnostic)))))
+          PY
+            exit "$rc"
+          fi
+          grep -qF 'OFFLINE_STOP_LAB_REQUIRED_JUNIT_PASS:' "$log"
+          grep -qF 'WEEX_AUDIT_JUNIT_PASS:' "$log"
+          grep -qF 'WEEX_PRESIGN_SOURCE_REPLAY_PASS:' "$log"
+          test -z "$(find app/build/outputs -type f -name '*.apk' -print -quit 2>/dev/null || true)"
+          echo "WEEX_EXACT_SOURCE_CANONICAL_ANDROID_QA_PASS_NO_APK_NO_OTA"

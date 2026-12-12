@@ -1,0 +1,48 @@
+name: WEEX 32056930 owner requested test OTA draft
+on:
+  push:
+    branches: [qa/weex-ota-32056930-draft]
+    paths: ['.github/workflows/weex-ota-32056930-draft.yml']
+permissions:
+  contents: write
+concurrency:
+  group: weex-32056930-stage-draft-only
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Prepare draft only; no APK upload and no public promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
+          test "$GITHUB_REF" = "refs/heads/qa/weex-ota-32056930-draft"
+          tag=v32056930
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          [[ "$latest" =~ ^v[0-9]{7,10}$ ]]
+          test "${latest#v}" -lt 32056930
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "EXISTING_RELEASE_REFUSE_OVERWRITE"
+            exit 1
+          fi
+          cat > /tmp/weex-notes.md <<'EOF'
+          WEEX IA Trader 0.4.653 — borrador de versión de prueba.
+          El propietario solicita distribución OTA y confirma instalación y una entrada REAL.
+          QA Android superada, firma original y SHA-256 de la candidata verificados.
+          Pendiente carga de la APK exacta y verificación de instalación y protección remota.
+          No se ha demostrado protección de ganancias REAL, ratchet remoto, ni reducción térmica en todos los dispositivos.
+          No usar capital REAL para validar esta candidata sin supervisión.
+          VersionCode: 32056930
+          SHA-256 esperado: a6522fc5850cc9f1db3355eb51485dfb92346a3e5530216bb7b61a6bdc4ad98c
+          Tamaño esperado: 64301585 bytes
+          Archivo requerido: WEEX-IA-Trader-release.apk
+          Este borrador no contiene autorización técnica de promoción pública.
+          EOF
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target main --draft --title "WEEX IA Trader 0.4.653 - prueba" --notes-file /tmp/weex-notes.md
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,url,tagName --jq 'select(.isDraft == true and .tagName == "v32056930") | .url'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$latest"
+          echo WEEX_TEST_OTA_DRAFT_CREATED_NO_ASSET_NO_PUBLICATION

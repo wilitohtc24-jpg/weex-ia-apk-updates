@@ -4,7 +4,8 @@ on:
     branches: [qa/weex-ota-32056930-draft]
     paths: ['.github/workflows/weex-ota-32056930-verify-upload.yml']
 permissions:
-  contents: read
+  # Draft releases are visible only to principals with contents write.
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,11 +18,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/releases.json
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/releases.json
           python3 - <<'PY'
           import json
-          releases=json.load(open('/tmp/releases.json'))
+          releases=[r for page in json.load(open('/tmp/releases.json')) for r in page]
           drafts=[r for r in releases if r['tag_name']=='v32056930' and r['draft'] is True]
+          print('WEEX_VISIBLE_DRAFT_COUNT='+str(sum(r['draft'] is True for r in releases)))
           assert len(drafts)==1, 'Expected one exact draft'
           assets=drafts[0]['assets']
           assert len(assets)==1, 'Expected one asset'

@@ -1,0 +1,47 @@
+name: WEEX verify uploaded v32056930 draft APK no promotion
+on:
+  push:
+    branches: [qa/weex-ota-32056930-draft]
+    paths: ['.github/workflows/weex-ota-32056930-verify-upload.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify draft asset identity and original signature; no release changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "wilitohtc24-jpg/weex-ia-apk-updates"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/releases.json
+          python3 - <<'PY'
+          import json
+          releases=json.load(open('/tmp/releases.json'))
+          drafts=[r for r in releases if r['tag_name']=='v32056930' and r['draft'] is True]
+          assert len(drafts)==1, 'Expected one exact draft'
+          assets=drafts[0]['assets']
+          assert len(assets)==1, 'Expected one asset'
+          a=assets[0]
+          assert a['name']=='WEEX-IA-Trader-release.apk' and a['state']=='uploaded'
+          assert a['size']==64301585
+          assert a.get('digest')=='sha256:a6522fc5850cc9f1db3355eb51485dfb92346a3e5530216bb7b61a6bdc4ad98c'
+          open('/tmp/asset-id','w').write(str(int(a['id'])))
+          print('WEEX_EXACT_UPLOADED_DRAFT_DIGEST_MATCH')
+          PY
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$(cat /tmp/asset-id)" > /tmp/WEEX-IA-Trader-release.apk
+          test "$(stat -c %s /tmp/WEEX-IA-Trader-release.apk)" = 64301585
+          echo 'a6522fc5850cc9f1db3355eb51485dfb92346a3e5530216bb7b61a6bdc4ad98c  /tmp/WEEX-IA-Trader-release.apk' | sha256sum -c -
+          signer="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt | sort -V | tail -1)"
+          test -x "$signer" && test -x "$aapt"
+          "$signer" verify --verbose --print-certs /tmp/WEEX-IA-Trader-release.apk > /tmp/signer.txt
+          grep -qi '5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6' /tmp/signer.txt
+          grep -q 'Verified using v2 scheme.*true' /tmp/signer.txt
+          grep -q 'Verified using v3 scheme.*true' /tmp/signer.txt
+          "$aapt" dump badging /tmp/WEEX-IA-Trader-release.apk > /tmp/badging.txt
+          grep -q "package: name='com.wilito.weexautotrader' versionCode='32056930'" /tmp/badging.txt
+          echo WEEX_DRAFT_EXACT_APK_SIGNATURE_PACKAGE_VERSION_PASS_NO_PUBLICATION

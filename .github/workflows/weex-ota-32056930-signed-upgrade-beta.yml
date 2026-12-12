@@ -1,0 +1,200 @@
+name: WEEX exact signed v32056930 offline upgrade and voluntary test OTA
+on:
+  push:
+    branches: [qa/weex-ota-32056930-draft]
+    paths: ['.github/workflows/weex-ota-32056930-signed-upgrade-beta.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: weex-global-beta-ota-promotion
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  APK_SHA: a6522fc5850cc9f1db3355eb51485dfb92346a3e5530216bb7b61a6bdc4ad98c
+  APK_BYTES: '64301585'
+  CERT: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+  TAG: v32056930
+  PRIOR: v31759747
+  PRIOR_SHA: f646abb6781cbc75a014ad8e09658da7c4debf27ea0f687326dbbe7679adb2ab
+jobs:
+  exact-upgrade:
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Verify exact green source, uploaded draft and previous OTA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = wilitohtc24-jpg/weex-ia-apk-updates
+          test "$GITHUB_REF" = refs/heads/qa/weex-ota-32056930-draft
+          mkdir -p /tmp/weex-upgrade
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48942066398" > /tmp/weex-upgrade/qa.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48986223421" > /tmp/weex-upgrade/audit.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > /tmp/weex-upgrade/prior.json
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/weex-upgrade/releases.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('/tmp/weex-upgrade')
+          def read(name): return json.loads((p/(name+'.json')).read_text())
+          for key,id,sha in [('qa',48942066398,'9e96fe28df0595b3bf7fb0872d2efaf012562630'),('audit',48986223421,'7d8f26628f3c3db70ba4219188dc6910c74a7d7c')]:
+              d=read(key)
+              assert d['id']==id and d['head_sha']==sha and d['status']=='completed' and d['conclusion']=='success'
+          prior=read('prior')
+          assert prior['tag_name']==os.environ['PRIOR'] and not prior['draft'] and not prior['prerelease']
+          old=[a for a in prior['assets'] if a['name']=='WEEX-IA-Trader-release.apk']
+          assert len(old)==1 and old[0]['state']=='uploaded' and old[0]['digest']=='sha256:'+os.environ['PRIOR_SHA'] and old[0]['size']==64203281
+          drafts=[r for page in read('releases') for r in page if r['tag_name']==os.environ['TAG'] and r['draft'] is True]
+          assert len(drafts)==1 and len(drafts[0]['assets'])==1
+          new=drafts[0]['assets'][0]
+          assert new['name']=='WEEX-IA-Trader-release.apk' and new['state']=='uploaded' and new['size']==int(os.environ['APK_BYTES']) and new['digest']=='sha256:'+os.environ['APK_SHA']
+          for name,a in [('old',old[0]),('new',new)]:
+              (p/(name+'.id')).write_text(str(int(a['id'])))
+          PY
+          for name in old new; do
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$(cat /tmp/weex-upgrade/$name.id)" > "/tmp/weex-upgrade/$name.apk"
+          done
+          echo "$PRIOR_SHA  /tmp/weex-upgrade/old.apk" | sha256sum -c -
+          echo "$APK_SHA  /tmp/weex-upgrade/new.apk" | sha256sum -c -
+          signer="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt | sort -V | tail -1)"
+          for name in old new; do
+            "$signer" verify --verbose --print-certs "/tmp/weex-upgrade/$name.apk" > "/tmp/weex-upgrade/$name.sig"
+            grep -qi "$CERT" "/tmp/weex-upgrade/$name.sig"
+            "$aapt" dump badging "/tmp/weex-upgrade/$name.apk" > "/tmp/weex-upgrade/$name.badge"
+          done
+          grep -q "package: name='com.wilito.weexautotrader' versionCode='31759747'" /tmp/weex-upgrade/old.badge
+          grep -q "package: name='com.wilito.weexautotrader' versionCode='32056930'" /tmp/weex-upgrade/new.badge
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Create offline upgrade test
+        shell: bash
+        run: |
+          cat > /tmp/weex-upgrade/test.sh <<'SH'
+          set -euo pipefail
+          pkg=com.wilito.weexautotrader
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell settings put global airplane_mode_on 1
+          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          read_uid() {
+              adb shell cmd package list packages -U --user 0 "$pkg" | tr -d '\r' | awk -v p="package:$pkg" '$1==p && $2 ~ /^uid:[0-9]+$/ {sub(/^uid:/,"",$2);uid=$2;n++} END {if(n!=1)exit 1;print uid}'
+          }
+          field() {
+              awk -v k="$1" '{sub(/^[[:space:]]*/,""); if(index($0,k"=")==1 && !found){v=substr($0,length(k)+2);found=1}} END {if(!found||v=="")exit 1;print v}'
+          }
+          adb install /tmp/weex-upgrade/old.apk | tee /tmp/weex-upgrade/old-install.log
+          grep -Fxq Success /tmp/weex-upgrade/old-install.log
+          oldmeta="$(adb shell dumpsys package "$pkg" | tr -d '\r')"
+          grep -Eq "versionCode=31759747([[:space:]]|$)" <<< "$oldmeta"
+          original_installed="$(field firstInstallTime <<< "$oldmeta")"
+          original_uid="$(read_uid)"
+          original_dir="$(field dataDir <<< "$oldmeta")"
+          adb install -r /tmp/weex-upgrade/new.apk | tee /tmp/weex-upgrade/new-install.log
+          grep -Fxq Success /tmp/weex-upgrade/new-install.log
+          newmeta="$(adb shell dumpsys package "$pkg" | tr -d '\r')"
+          grep -Eq "versionCode=32056930([[:space:]]|$)" <<< "$newmeta"
+          test "$(field firstInstallTime <<< "$newmeta")" = "$original_installed"
+          test "$(read_uid)" = "$original_uid"
+          test "$(field dataDir <<< "$newmeta")" = "$original_dir"
+          adb logcat -c
+          adb shell am start -W -n "$pkg/.LauncherActivity" > /tmp/weex-upgrade/launch.txt
+          grep -q 'Status: ok' /tmp/weex-upgrade/launch.txt
+          resumed=0
+          for attempt in $(seq 1 35); do
+              focus="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mTopResumedActivity' || true)"
+              if printf '%s' "$focus" | grep -q "$pkg/.MainActivity"; then resumed=1;break;fi
+              sleep 1
+          done
+          test "$resumed" = 1
+          test -n "$(adb shell pidof "$pkg" | tr -d '\r')"
+          if adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|java.lang.VerifyError'; then exit 1;fi
+          echo WEEX_32056930_EXACT_SIGNED_OFFLINE_INPLACE_UPGRADE_PASS
+          SH
+          bash -n /tmp/weex-upgrade/test.sh
+      - name: Reserve disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk
+          df -h /
+      - name: Exact signed in-place install Android 35 without account or network
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/weex-upgrade/test.sh
+  publish-voluntary-beta:
+    needs: exact-upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Promote only the verified immutable draft as owner-authorized voluntary SIM test
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = wilitohtc24-jpg/weex-ia-apk-updates
+          test "$GITHUB_REF" = refs/heads/qa/weex-ota-32056930-draft
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$PRIOR"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/releases.json
+          python3 - <<'PY'
+          import json,os
+          r=[r for p in json.load(open('/tmp/releases.json')) for r in p if r['tag_name']==os.environ['TAG'] and r['draft'] is True]
+          assert len(r)==1 and len(r[0]['assets'])==1
+          a=r[0]['assets'][0]
+          assert a['name']=='WEEX-IA-Trader-release.apk' and a['state']=='uploaded'
+          assert a['digest']=='sha256:'+os.environ['APK_SHA'] and a['size']==int(os.environ['APK_BYTES'])
+          open('/tmp/release-id','w').write(str(int(r[0]['id'])))
+          PY
+          cat > /tmp/beta-notes.md <<'EOF'
+          WEEX_OTA_RELEASE_APPROVED_V1
+          WEEX_OTA_PUBLIC_TEST_BETA_V1
+          WEEX_OWNER_AUTHORIZED_VOLUNTARY_BETA_20261212_V1
+
+          WEEX IA Trader 0.4.653 — BETA voluntaria para todos, SOLO SIMULACIÓN; no certificada para REAL.
+          El propietario solicitó distribución por OTA. Código y pruebas Android aprobados; APK exacta con firma original y actualización offline Android 35 comprobada.
+          Incluye reducción de consultas visuales al apagar pantalla, mantenimiento de métricas de preparación y conciliación Demo de tercer STOP. Una posición automática.
+          No se ha demostrado protección autónoma de ganancias REAL, ratchet remoto ni reducción térmica en todos los teléfonos. No activar REAL para probar. Detener el bot, seleccionar SIM antes de actualizar y no actualizar con posiciones REAL abiertas. No desinstalar ni borrar datos. La actualización es voluntaria. No garantiza beneficios.
+          VersionCode: 32056930
+          APK SHA-256: a6522fc5850cc9f1db3355eb51485dfb92346a3e5530216bb7b61a6bdc4ad98c
+          Tamaño: 64301585 bytes
+          Certificado original SHA256: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+          QA: https://github.com/wilitohtc24-jpg/weex-ia-apk-updates/actions/runs/48942066398
+          Auditoría: https://github.com/wilitohtc24-jpg/weex-ia-apk-updates/actions/runs/48986223421
+          EOF
+          id="$(cat /tmp/release-id)"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=true -F prerelease=false -f name="WEEX IA Trader 0.4.653 BETA SOLO SIM - NO REAL - v32056930" -f body="$(cat /tmp/beta-notes.md)" > /tmp/draft.json
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open('/tmp/draft.json'))
+          assert d['draft'] is True and d['tag_name']==os.environ['TAG']
+          assert os.environ['APK_SHA'] in d['body'] and 'SOLO SIMULACIÓN' in d['body']
+          assert len(d['assets'])==1 and d['assets'][0]['digest']=='sha256:'+os.environ['APK_SHA']
+          PY
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$PRIOR"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -f tag_name="$TAG" -f target_commitish=main -F draft=false -F prerelease=false -f make_latest=true > /tmp/published.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > /tmp/latest.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('/tmp/latest.json'))
+          assert r['id']==int(open('/tmp/release-id').read())
+          assert r['tag_name']==os.environ['TAG'] and not r['draft'] and not r['prerelease'] and r['published_at']
+          assert 'WEEX_OTA_RELEASE_APPROVED_V1' in r['body'] and os.environ['APK_SHA'] in r['body'] and 'SOLO SIMULACIÓN' in r['body']
+          assert len(r['assets'])==1
+          a=r['assets'][0]
+          assert a['name']=='WEEX-IA-Trader-release.apk' and a['state']=='uploaded' and a['size']==int(os.environ['APK_BYTES']) and a['digest']=='sha256:'+os.environ['APK_SHA']
+          assert a['browser_download_url']=='https://github.com/wilitohtc24-jpg/weex-ia-apk-updates/releases/download/v32056930/WEEX-IA-Trader-release.apk'
+          print('WEEX_32056930_VOLUNTARY_BETA_OTA_LATEST_VERIFIED_NOT_REAL_CERTIFIED')
+          PY

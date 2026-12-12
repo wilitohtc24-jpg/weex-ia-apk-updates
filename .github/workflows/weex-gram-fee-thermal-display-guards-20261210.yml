@@ -1,7 +1,7 @@
-name: WEEX Demo original pair compatibility Android QA no APK
+name: WEEX cumulative thermal and STOP history Android QA no APK
 on:
   push:
-    branches: [qa/weex-demo-original-pair-proof-20261211]
+    branches: [qa/weex-thermal-history-20261212]
     paths: ['.github/workflows/weex-gram-fee-thermal-display-guards-20261210.yml']
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 0392df0dced00259b0edf9b735a81400f4b6292f
+      SOURCE_SHA: c8b8a2c96ac21d9a4b4de395e028452d52fbe6d9
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 0392df0dced00259b0edf9b735a81400f4b6292f
+          ref: c8b8a2c96ac21d9a4b4de395e028452d52fbe6d9
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -40,7 +40,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollector.kt)" = dca2c9b033adaa73e9656d84463ece3992667344
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealBotAckSignedEntryReadOnlyCollectorTest.kt)" = dd3c1fc131089c0a49be7aae3e7fbe71b42d0616
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopJournalCodec.kt)" = 51de8dfa2ac950ba371108148442fa47644deeea
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = f217e9cecdb26d23bbb124820ac7ee8acb7a9e15
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitStopJournal.kt)" = 674383859c7ce154ac04bbe68e1f528fad13a5b6
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopSignedCreateSender.kt)" = af270501098410bb8499c1511ea706b344a089b4
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProductionLifecycleTest.kt)" = be636e1746c62ab1dfaf4e401669d45eb61c48f8
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealSignedPositionCumulativeCostsStudyPolicy.kt)" = ceef673a3bdb63de06b80328402c56477c974d2d
@@ -54,7 +54,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = ce45bd6684b09e3fe374fffed01dbf1561b0f82b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WideStopPreflightDiagnostic.kt)" = 8ab6dfe042c15b44c0f6ba70b79854becf7fede6
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ContinuousNetProfitStrictApiRatePolicyTest.kt)" = 2d73fab0c7da55556c310632312d5b639908cb70
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MainActivity.kt)" = e24b350815ab44c1e175c3a0796595cc43d4da67
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MainActivity.kt)" = ae6a752023b1d5a42fc73f0b568bcf38abeca726
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRatchetCoordinator.kt)" = 02fb2e44054fa543e6a0686997c3eff38cd7efac
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ResearchHub.kt)" = d73544c343b0fbcd4b3f9d231fc6cb07e6a973e8
           test "$(git hash-object ci/patch_collective_resync.py)" = 774605c9ff8c82c7813311d86c34ef15a2452796
@@ -63,23 +63,26 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/DeviceResourcePolicy.kt)" = d6e224a8d99a60526622beafc73dbd8a66508e89
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/DeviceResourcePolicyTest.kt)" = 0f590b2831e8faffbe1ab6985a0d0fc9e23bd131
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedNetCostStudyPolicyTest.kt)" = c3c788d81c2072a38d54f8a3a553ea1887a7cf27
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnly.kt)" = d0213140709e753ca6d85d637ea1fc5a13cf14a6
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnlyRouteTest.kt)" = fb3c1d2f09acffd2f889e38ae8836cd6d28b209b
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationProbePanel.kt)" = d61fabd26c83e5b697de5932a29a7e66ec480d6d
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnly.kt)" = 667960c91990dcb950b56e7fc2f5690046366036
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialFuturesSimulationReadOnlyRouteTest.kt)" = 7ef877307ccadc17614e41afffb4664061d09a32
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationProbePanel.kt)" = 369bdb1972933f866169296abf1ea95ab6781972
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexVenueContractComparison.kt)" = 3d3b1a4b75632593780a5aee7df536bd1ebab8d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexVenueContractComparisonTest.kt)" = badb309d5ab91c82e4f7bc8d8d1032fd04687a64
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopWireProtocol.kt)" = af87edc2da7cfc3601c4dec38fdd65fb764e2fa2
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexTradeActionsApi.kt)" = 6c21be4562fb3cfb70d87579740e046867c6dd5b
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopWireProtocolTest.kt)" = 515e3a44d1b9746de3eda1329b1e17d1f5c80d24
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationStopTransport.kt)" = a9527271e1ed0ba75d17cfc264464553bb5954e6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialFuturesSimulationStopTransport.kt)" = 498b579e759c94a083c85b951e6b792af9084030
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationStopRouteTest.kt)" = 360b590de5a8e3853aaf7249871b4dde90787fec
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationPositionProof.kt)" = 26c6bcc5163488dc7563c35b675f7779a7a3bf91
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationPositionProofTest.kt)" = b90442edb4b9ade105f955932399231c9e80acd1
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationStopTrial.kt)" = 7f8570c0bd899de479f5c36588979d64fca7dcbb
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationOriginalPairPolicyTest.kt)" = e2ee4827d8794e8a27045c954af1996105ff3887
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialSimulationStopTrial.kt)" = e577669076a7bb78b151c1c0f13e983d006e4f2a
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialSimulationOriginalPairPolicyTest.kt)" = 49b675266430a3023490229545805c49cffe00a4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfficialStopOfflineLab.kt)" = 18bba307d77f00d41e7d7648cac582198bcf0513
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/OfficialStopOfflineLabTest.kt)" = 39beacdd5e81cd6be05ed441edf80e93c584bd7b
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 1deb0d22fe1a23aa272f62d7abd0fc3ba4a66c75
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 3026313d3ff0c850227480ce4c89977ddc1ba769
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRawPagePolicy.kt)" = 11050f70a044ae39fba69174782ec9380a2936de
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideStopRecoveryPolicy.kt)" = ea05de5cc4436f2d4467fc5c8188c4a896b5bfc6
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopRecoveryPolicyTest.kt)" = 6e9bb6d5005d6af02f2cfd98ffbf66011c84d338
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

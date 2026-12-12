@@ -48,7 +48,9 @@ jobs:
               open('/tmp/release-id','w').write(str(int(prior['id'])))
           else:
               assert prior['tag_name']==os.environ['PRIOR'], 'unexpected latest'
-              candidates=[d for page in read('releases') for d in page if d['draft'] and d['tag_name'] in (os.environ['TAG'],'untagged-c0ea8c82244b20a70092') and exact(d)]
+              for d in [d for page in read('releases') for d in page if d['draft'] or d['tag_name']==os.environ['TAG']]:
+                  print('WEEX_RELEASE_METADATA',d['id'],d['tag_name'],d['draft'],[(a['name'],a['size'],a.get('digest')=='sha256:'+os.environ['APK_SHA'],a['state']) for a in d['assets']])
+              candidates=[d for page in read('releases') for d in page if d['draft'] and exact(d) and '0.4.653' in d['name'] and os.environ['APK_SHA'] in d['body']]
               print('WEEX_EXACT_DRAFT_COUNT='+str(len(candidates)))
               assert len(candidates)==1, 'exact draft missing'
               open('/tmp/release-id','w').write(str(int(candidates[0]['id'])))
@@ -82,7 +84,7 @@ jobs:
           import json,os
           d=json.load(open('/tmp/edited.json'))
           assert d['id']==int(open('/tmp/release-id').read()) and d['draft'] is True, 'draft identity'
-          assert d['tag_name'] in (os.environ['TAG'],'untagged-c0ea8c82244b20a70092'), 'unexpected draft tag'
+          assert d['tag_name']==os.environ['TAG'] or d['tag_name'].startswith('untagged-'), 'unexpected draft tag'
           assert os.environ['APK_SHA'] in d['body'] and 'SOLO SIMULACIÓN' in d['body'], 'notes mismatch'
           assert len(d['assets'])==1 and d['assets'][0]['digest']=='sha256:'+os.environ['APK_SHA'], 'asset mismatch'
           print('WEEX_DRAFT_BETA_NOTES_VERIFIED')

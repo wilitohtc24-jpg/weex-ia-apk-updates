@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 7e70b0f4bf174a766d90dafe119b47b2f664fc39
+      SOURCE_SHA: c53075e38b9850b36b76e37ededd79cf8ca08cee
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 7e70b0f4bf174a766d90dafe119b47b2f664fc39
+          ref: c53075e38b9850b36b76e37ededd79cf8ca08cee
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -43,7 +43,9 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealManualCloseReceiptPolicyTest.kt)" = c199552072850066aa34422dfdae3a05a035b973
           test "$(git hash-object ci/patch_real_profit_protection_parity.py)" = 4c344fe731ec68a3011e8bd1871adafad90f720e
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealClosedResearchBackground.kt)" = 307a17e8732e866956b97fb9199b02f85623980f
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 4c5495164df43014f5496ec66b06c8d749d131fc
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 9b923aae624cd3d15ee0bb39404c6c613eb4cb4f
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyEvolutionEngine.kt)" = 0061bb33439ec9c2c33d2306d1150fe0a3566fed
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StrategyEvolutionTournamentContinuityTest.kt)" = 03d04d24187eedc789a6f354230f333850306aaa
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealDirectionalLearningPreference.kt)" = cd8b80a3cef0256fb5ec48256612e3fbbd7f5e5c
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealDirectionalLearningPreferenceTest.kt)" = c406b8f98a0f2afdc85c7670fb03246608f20517
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedLearningSignedCloseResearch.kt)" = 6547c9b4cfd6eab0c1b189ee6fad0c5d6dcce459

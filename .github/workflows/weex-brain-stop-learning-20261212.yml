@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 2d70579c0e7e406420bf197f143d1fee0d0e3b3a
+      SOURCE_SHA: bbd3f3810a79bd3e8beb35d27abe32414831354c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 2d70579c0e7e406420bf197f143d1fee0d0e3b3a
+          ref: bbd3f3810a79bd3e8beb35d27abe32414831354c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -46,6 +46,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIMarketSelector.kt)" = 9b923aae624cd3d15ee0bb39404c6c613eb4cb4f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyEvolutionEngine.kt)" = 0061bb33439ec9c2c33d2306d1150fe0a3566fed
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedStrategyResearch.kt)" = cc976288e48f7ec73a7b410df9d8cb4a29ccf1d5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedValidationCampaign.kt)" = 47d8b35aadfd7359035a7ccbce9fe97bc9998228
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedValidationCampaignTest.kt)" = 76c8d15bba82c053895eacbbaacfbe24cf7075a4
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedStrategyResearchTest.kt)" = f2b3155ed2de935baf008b7c531047ac03a6c207
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StrategyEvolutionTournamentContinuityTest.kt)" = 03d04d24187eedc789a6f354230f333850306aaa
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealDirectionalLearningPreference.kt)" = cd8b80a3cef0256fb5ec48256612e3fbbd7f5e5c

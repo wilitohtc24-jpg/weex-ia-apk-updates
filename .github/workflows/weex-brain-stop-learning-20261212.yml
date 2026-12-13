@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 828727046f7826be766db7c2ac979ef8ba066568
+      SOURCE_SHA: 0238e20b28fb68c7345211d7ab6838ef6ffbb9fa
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 828727046f7826be766db7c2ac979ef8ba066568
+          ref: 0238e20b28fb68c7345211d7ab6838ef6ffbb9fa
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -75,7 +75,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealHistoricalOrderFillWindowPolicyTest.kt)" = 065444766acbd0f05b2fb5389ef48ab2f337fe01
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = c02efadf68f782e6622bb3c634f5864a6aab407f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollector.kt)" = 95ec86fbb344d8695c02c352d3ec3f45f42a7244
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollectorTest.kt)" = fc70550c3d2cce203f64acbae85772d0b00840d2
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollectorTest.kt)" = ba7cdd7d50307acbf52b20cd1cf126cb4acd5b1b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedPositionLedgerReadOnlyCollector.kt)" = b0c4501300ea2062b03734cbc826c1f3536cb198
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedLedgerStudyPolicy.kt)" = b5d9bc9ec58ea109fc581d5a5894b722876df1b2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedLedgerStudyPolicyTest.kt)" = 486f075e1ffd1a4a69324ba41fceda9960da7f72
@@ -219,6 +219,8 @@ jobs:
               ("KOTLIN_TYPE_MISMATCH",r"WEEX_AUDIT_KOTLIN_FIRST_ERROR: [^\n]*[Tt]ype mismatch"),
               ("FEE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*ContinuousNetProfitStrictApiRatePolicyTest"),
               ("RESOURCE_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*DeviceResourcePolicy"),
+              ("PAIR_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*RealCombinedSignedProtectionPairReadOnlyCollectorTest"),
+              ("LEDGER_POLICY_TEST_FAILED",r"AUDIT_JUNIT_FAILED [^\n]*RealCombinedSigned(?:PositionLedgerReadOnlyCollector|LedgerStudyPolicy)Test"),
               ("GRADLE_DAEMON_FAILURE",r"Gradle build daemon disappeared|DaemonDisappearedException"),
               ("GRADLE_DEPENDENCY_FAILURE",r"Could not resolve all|Could not download|Could not GET"),
               ("GRADLE_MEMORY_FAILURE",r"OutOfMemoryError|Java heap space"),

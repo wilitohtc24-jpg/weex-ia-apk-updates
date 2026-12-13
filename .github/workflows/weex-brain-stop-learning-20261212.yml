@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1303cbb30bc60eb08064a672cdbf621ad3fcec55
+      SOURCE_SHA: 3ee974fdbeeabcdee66040d36a4378d4256659d7
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1303cbb30bc60eb08064a672cdbf621ad3fcec55
+          ref: 3ee974fdbeeabcdee66040d36a4378d4256659d7
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -47,8 +47,10 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyEvolutionEngine.kt)" = 0061bb33439ec9c2c33d2306d1150fe0a3566fed
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedStrategyResearch.kt)" = cc976288e48f7ec73a7b410df9d8cb4a29ccf1d5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedValidationCampaign.kt)" = 47d8b35aadfd7359035a7ccbce9fe97bc9998228
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedJournalWriteFence.kt)" = 1f94ddb4382dcc4712e1784eead1ecc3a3cde757
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedProspectiveMemory.kt)" = 8b2fc36e38f5abd65a09dd4f44e32ec04668f001
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedJournalWriteFence.kt)" = 8e0dd6103881096ff4bfbe6c14c6ac76e8768b28
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedJournalRecovery.kt)" = f6870e98dfb5905b9809cf28d9ac31a64458bde8
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedJournalRecoveryTest.kt)" = c808feaad0261a3fdfbebfb91c135673ecdaa0f9
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/GeneratedProspectiveMemory.kt)" = ca27e5028f877fc30cea88135c70de9784572689
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedJournalWriteFenceTest.kt)" = d43a655abd6b5550c7a1d8026a89dd4ff46a80fa
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedValidationCampaignTest.kt)" = 76c8d15bba82c053895eacbbaacfbe24cf7075a4
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/GeneratedStrategyResearchTest.kt)" = f2b3155ed2de935baf008b7c531047ac03a6c207

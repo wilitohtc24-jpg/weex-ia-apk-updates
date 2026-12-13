@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: e3f4ee681bd97efd6262ff76e50dadf1d35d8443
+      SOURCE_SHA: 2d9c44a80124b0c7f116131a4fd9fd6db76319b4
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: e3f4ee681bd97efd6262ff76e50dadf1d35d8443
+          ref: 2d9c44a80124b0c7f116131a4fd9fd6db76319b4
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -73,7 +73,9 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WeexFillWindowPolicyTest.kt)" = 0de7d513ecf1f0b098bfd3760f044b25f4b3f061
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalOrderFillWindowPolicy.kt)" = f814e778780eca8616871a5afa32013cdab14979
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealHistoricalOrderFillWindowPolicyTest.kt)" = 065444766acbd0f05b2fb5389ef48ab2f337fe01
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = 52d8c6ae55e0bae53d2c2e6a5502107eece030f5
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedContinuousNetProfitCoordinator.kt)" = 9203c0bbe5830f46ec595030e0ecd4288ff8a153
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedPositionLedgerReadOnlyCollector.kt)" = 01ce3d84d840cefd7de14b82190a91b8d52f41b7
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedPositionLedgerReadOnlyCollectorTest.kt)" = a81dbdc5c8df0c821e354faeaf7111a9458595c5
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WideStopPreflightDiagnostic.kt)" = 2541728ca80121767f4ec1f32991107c8314884d
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideStopProfitCandidatePolicyTest.kt)" = 98a829305876c57fa691dd53b79598014565f5d2
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ContinuousNetProfitFloorPolicy.kt)" = c8c8f876233352cd673228eb44fe0129e8410767

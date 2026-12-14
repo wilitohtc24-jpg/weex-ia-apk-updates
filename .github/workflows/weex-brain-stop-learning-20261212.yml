@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 735d4de18963118064449a336d6b0f2fb91e4641
+      SOURCE_SHA: 4c93a1f4b468d79bbfb399b05cacd5607f45195c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 735d4de18963118064449a336d6b0f2fb91e4641
+          ref: 4c93a1f4b468d79bbfb399b05cacd5607f45195c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -102,14 +102,14 @@ jobs:
           test "$(git hash-object ci/patch_final_audit_forward_integrity_v1.py)" = 41f44586d67a174facd74333c893e079f9df67eb
           test "$(git hash-object ci/patch_execution_outcome_diagnostics.py)" = 98b4bc6c26e81fdac23802648e42d4e5e09ab2a1
           test "$(git hash-object ci/patch_runtime_audit_closure.py)" = aa1a4ff1b14f66adbfe12c516eece05dc2ca104c
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalTradingOpinionAgeTest.kt)" = 0426d632006fdcce9800bd7e87c84ec2bc387c08
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalTradingOpinionAgeTest.kt)" = ecddda96ebfd3ae6e87ace6ddde257997e0ad549
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StrategyBrainHypothesisFreshnessTest.kt)" = fa2621018ffb1bd34debcf8f59fe688d21c8b87b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyLaboratory.kt)" = 455464e4854bf78f8a3302ff1a8b9baf9210a9d0
           test "$(git hash-object ci/patch_results_periods.py)" = 9e600dec1f59f559e023e13d485c24d5c05558b3
           test "$(git hash-object ci/patch_final_audit_memory_safety_v1.py)" = 92302fedc989466d35cbb84e615c759599caa114
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ThermalWorkCountersTest.kt)" = c3a3d06d8416b2f02b6ccad3e4a15fc0faa3c15a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ThermalWorkMeter.kt)" = c5168d26a5dc3fe2b09720f5e415ea0c9491b07f
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalGeneralAiEngine.kt)" = 879d787da33cff3ea9b95cedbe5ac9b1a01f10e1
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalGeneralAiEngine.kt)" = 5c9689bdf0427a563a505988a767268b473985b6
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TradeDatabase.kt)" = 0a56d543206a249676d605bdc59555f65a4b1ba4
           test "$(git hash-object ci/verify_market_intelligence_closed_walk_forward_v1.py)" = 6d5ca0d0780300d762bfc6c1e468406a92f6bdb3
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/IndicatorExactEvaluationReuseTest.kt)" = 0213552e685ab52feeac03a9f83f75fab6be5f71
@@ -119,7 +119,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SimulationStrategyHandoffPolicy.kt)" = 7f933b2a44d39b575a73eced3982464123d4be14
           test "$(git hash-object ci/multistrategy_current_authority_source_v1.py)" = 5fd1255aecfbbf5d3866eee9ba00dcd7f97c815b
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/MultiStrategyExecutionPolicyTest.kt)" = f4f17761c85b42b5d8cc70e41fa180d0cb2b9bc9
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PaperTradingEngine.kt)" = 36905b388f5aef5358eab18cc578eddc00edbb40
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PaperTradingEngine.kt)" = ef6b3093dac55c0cc8fd9c2fb2ded4216dbe7066
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MultiStrategyExecutionPolicy.kt)" = 1422b6aefce82c6332be6c347e47500ccb9d26c5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPrivateCloseCapturePolicyTest.kt)" = dcf6fd52aa1866dbfa5b3623c4e26546d06ef430
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPrivateCloseCapture.kt)" = b9f557a57f328371c1b394a7dd6b0c9ed62ba2bb

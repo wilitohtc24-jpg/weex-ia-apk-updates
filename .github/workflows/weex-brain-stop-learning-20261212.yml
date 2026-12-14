@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: ca75cb045fd9912987849558441395f24ba5b1b4
+      SOURCE_SHA: 6bf6c93a6325650e46051353a9bd6f6971aebe00
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: ca75cb045fd9912987849558441395f24ba5b1b4
+          ref: 6bf6c93a6325650e46051353a9bd6f6971aebe00
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -102,6 +102,8 @@ jobs:
           test "$(git hash-object ci/patch_final_audit_forward_integrity_v1.py)" = 41f44586d67a174facd74333c893e079f9df67eb
           test "$(git hash-object ci/patch_execution_outcome_diagnostics.py)" = 98b4bc6c26e81fdac23802648e42d4e5e09ab2a1
           test "$(git hash-object ci/patch_runtime_audit_closure.py)" = aa1a4ff1b14f66adbfe12c516eece05dc2ca104c
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StrategyBrainHypothesisFreshnessTest.kt)" = fa2621018ffb1bd34debcf8f59fe688d21c8b87b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyLaboratory.kt)" = 455464e4854bf78f8a3302ff1a8b9baf9210a9d0
           test "$(git hash-object ci/patch_results_periods.py)" = 9e600dec1f59f559e023e13d485c24d5c05558b3
           test "$(git hash-object ci/patch_final_audit_memory_safety_v1.py)" = 92302fedc989466d35cbb84e615c759599caa114
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ThermalWorkCountersTest.kt)" = c3a3d06d8416b2f02b6ccad3e4a15fc0faa3c15a

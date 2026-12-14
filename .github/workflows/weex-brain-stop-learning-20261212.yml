@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1db215a3a67dd17560faedf7f2ccbeb06482fbf9
+      SOURCE_SHA: abf167beae7bb5b4ea909e7235d33cb86bf998a3
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1db215a3a67dd17560faedf7f2ccbeb06482fbf9
+          ref: abf167beae7bb5b4ea909e7235d33cb86bf998a3
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StrategyPortfolioResearchPolicyTest.kt)" = b3abe785d4b9bc99a6b2f5720818b2fbcc078781
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StrategyPortfolioResearchPolicy.kt)" = 479930c1f96e2fe2a4d2b9e5dff369b48849876b
           test "$(git hash-object ci/verify_timely_entries_v1.py)" = 6d1de1daf9461cd66f9d4bf306d7f75d0c40cdaf
           test "$(git hash-object ci/test_final_timely_entry_scope_compat_v2.py)" = e30a941bc45644ce686c97dd3f8fd6913e8d5df8
           test "$(git hash-object ci/test_entry_continuity_modern_compat_v1.py)" = a83b0e515be7865d5fc342863e06605f00c2dafc

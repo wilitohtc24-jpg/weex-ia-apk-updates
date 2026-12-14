@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: a7c9652684332b7bab6d7868781ab5c90b70209e
+      SOURCE_SHA: b5f2e9c9f1283b235bb887cd3c940a767f92c074
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: a7c9652684332b7bab6d7868781ab5c90b70209e
+          ref: b5f2e9c9f1283b235bb887cd3c940a767f92c074
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -108,6 +108,7 @@ jobs:
           test "$(git hash-object ci/verify_real_ai_selected_timeframe.py)" = f5bb25b98be806ca90da4dbe78137400c1f5df17
           test "$(git hash-object ci/patch_final_candidate_runtime.py)" = 0e3b7aa49e14ab3567dc5b8e58a098b22b22eea6
           test "$(git hash-object ci/verify_post_materialization_semantics.py)" = 5a733c62a7ac0ceda8e4da59224590ad71435ac9
+          test "$(git hash-object ci/verify_reasoning_backpressure_final.py)" = b813639581e3b44310a792fd80bb4a798bb48c33
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ReasoningBrain.kt)" = 4d052d9ef120830325b4a23bffa1b081720ad2c3
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIDecisionEngine.kt)" = bf4c600a2bada2e7fa540eea5a99bf751ec0ba70
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalTradingOpinionAgeTest.kt)" = f7c5f4af7cdcdd0bbabb5270de92068145c5b908

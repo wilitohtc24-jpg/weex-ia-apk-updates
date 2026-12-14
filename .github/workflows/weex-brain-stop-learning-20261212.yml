@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 45b6d2f463ef1f898b5b82c23a8e12fd8c58b44e
+      SOURCE_SHA: 1a0c495d648f8d66cd97973400c67f38f06395c3
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 45b6d2f463ef1f898b5b82c23a8e12fd8c58b44e
+          ref: 1a0c495d648f8d66cd97973400c67f38f06395c3
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodecTest.kt)" = 8f1b5352eb2a87110cd87ebc42751d13f49d6e0a
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantStore.kt)" = 19f3fbf226e41e3874555727c701032ed8fe77f9
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodec.kt)" = 83472c753f1a8655dd47db8d3cd179511040a685
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicyTest.kt)" = 20f8362e009899fdf3199b427ffcff2f9ff53fab
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicy.kt)" = 2e5cc7ad861b8ecdbf0af4f1215e5ca6aa34c81f
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealGlobalProfitControlPolicyTest.kt)" = b96237e0f39c7ce95fb82ed056a1440a1480ecae
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CloudAccess.kt)" = bf7002d92015c86c3f59b3cd92e5626cf9dedc06
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealGlobalProfitControlStore.kt)" = 0d41a655a8f4ebe0d9b8305e53f75a6184db60f8

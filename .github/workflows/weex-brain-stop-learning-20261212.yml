@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1a0c495d648f8d66cd97973400c67f38f06395c3
+      SOURCE_SHA: 8368ccb3f1eefadde5f2234f5cc01bf5136073b5
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1a0c495d648f8d66cd97973400c67f38f06395c3
+          ref: 8368ccb3f1eefadde5f2234f5cc01bf5136073b5
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,14 +28,18 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodecTest.kt)" = 8f1b5352eb2a87110cd87ebc42751d13f49d6e0a
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantStore.kt)" = 19f3fbf226e41e3874555727c701032ed8fe77f9
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodec.kt)" = 83472c753f1a8655dd47db8d3cd179511040a685
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionAuthorityPolicyTest.kt)" = 89869c8e15bc7c180893e7adf6e6a657fddd3c67
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionAuthorityPolicy.kt)" = 33855f6dd89a093fd57179f01f7dd8db59f91847
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionLifecyclePolicyTest.kt)" = ad6990eecefd0d03d9b00e1ca8c7d78b498cf692
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionLifecyclePolicy.kt)" = 8a872b816a9c682f5e4229630b740b8fc0d7563b
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodecTest.kt)" = 1920e1a9dd3b58adb6ffe5acdbeeeccdbb1708d7
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantStore.kt)" = 2834c9998e8e93e65ad5118f42bb4253e861e22b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionGrantCodec.kt)" = 6161707ab0602a8a4f8495bf5e60eb4f929ab493
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicyTest.kt)" = 20f8362e009899fdf3199b427ffcff2f9ff53fab
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicy.kt)" = 2e5cc7ad861b8ecdbf0af4f1215e5ca6aa34c81f
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicy.kt)" = 86492676653b6368b0e72803cc9818d78cfed942
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealGlobalProfitControlPolicyTest.kt)" = b96237e0f39c7ce95fb82ed056a1440a1480ecae
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CloudAccess.kt)" = bf7002d92015c86c3f59b3cd92e5626cf9dedc06
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealGlobalProfitControlStore.kt)" = 0d41a655a8f4ebe0d9b8305e53f75a6184db60f8
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealGlobalProfitControlStore.kt)" = fd26e23667a16e996a3dd2bd91045af7afb9f940
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedUniqueBotPositionCandidatePolicyTest.kt)" = 3cab1adf4e1242e423201bb283b87a23d7368348
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedUniqueBotPositionCandidatePolicy.kt)" = 6ef9419f5a3fa208dea8b1592a3b09da8bb841ea
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ChannelRetestScalpResearchTest.kt)" = a5dbd9b0ac3f0e46faf665fa5caecc6947fbcf17

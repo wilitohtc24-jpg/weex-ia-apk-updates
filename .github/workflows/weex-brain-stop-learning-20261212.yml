@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: aedb317c3d199b4f3f6ff7f89c9016dd476225aa
+      SOURCE_SHA: 937ebc8597af6e747a80a38f8e97b7640d3ce9a3
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: aedb317c3d199b4f3f6ff7f89c9016dd476225aa
+          ref: 937ebc8597af6e747a80a38f8e97b7640d3ce9a3
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -113,6 +113,11 @@ jobs:
           test "$(git hash-object ci/patch_provider_outcome_learning.py)" = 393f9c15710a5f7f1a7e7447c46bbb3bd22b45e9
           test "$(git hash-object ci/verify_final_mobile_first_convergence_v1.py)" = 60ec57c636f33afbbc6d2bfb5dc814f8dfcebfc3
           test "$(git hash-object ci/verify_remote_ai_full_context_v1.py)" = d7cfcd75200551424159388df1bff487bafa6e2b
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = bab1c8300d5b21476593f6e783339a8b2bb07cc9
+          test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = 71f261a46b2551e5ff7c977a682f13724df998a3
+          test "$(git hash-object ci/verify_owner_public_market_cancellation_v1.py)" = 3ed28637235814b2d80f56c4474cefa9ee0d71bd
+          test "$(git hash-object ci/patch_owner_public_market_cancellation_v1.py)" = 8b29aac7faee6747886e119f11391b9b60b13576
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexMarketData.kt)" = 49d1b47477ae5ea43c9391c4def314898aa85b0e
           test "$(git hash-object ci/patch_remote_ai_full_context_v2.py)" = cd979a32b85f60d5b58f9cadaefa9c527256bb75
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ReasoningBrain.kt)" = 4d052d9ef120830325b4a23bffa1b081720ad2c3
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIDecisionEngine.kt)" = bf4c600a2bada2e7fa540eea5a99bf751ec0ba70

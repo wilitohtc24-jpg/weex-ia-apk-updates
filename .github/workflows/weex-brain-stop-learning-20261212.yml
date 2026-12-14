@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: c429ee685bc0ad8ab700ec40d992b81226ce804a
+      SOURCE_SHA: 6488e00e308253e9937d600dc76b666e1cdfd2c5
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: c429ee685bc0ad8ab700ec40d992b81226ce804a
+          ref: 6488e00e308253e9937d600dc76b666e1cdfd2c5
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,8 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionEnrollmentCard.kt)" = 81238c45a67a1edd95a82863e3bf62dc8b02ea6f
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionEnrollment.kt)" = 5865e6145212ec2d85e6d6c7e591a3b2e81feea9
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalUserProfitProtectionPolicyTest.kt)" = 696a1f6798cb81f284a1204143bd1fa50cec5f8b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalUserProfitProtectionConsentStore.kt)" = a33e1505acd13ec491976679e75eb7f45e7853a6
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalUserProfitProtectionPolicy.kt)" = 702d41e224474839986f44fe6910b3f9e7052788
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionEnrollmentCard.kt)" = c1259b3e458dc25979ba9da0283c367010693477
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionEnrollment.kt)" = ddd666e45bf3d823466c066b6380257cab91928c
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionAuthorityPolicyTest.kt)" = 89869c8e15bc7c180893e7adf6e6a657fddd3c67
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionAuthorityPolicy.kt)" = 33855f6dd89a093fd57179f01f7dd8db59f91847
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionLifecyclePolicyTest.kt)" = b43e67866f8f128af14effd073e183ba7744ee4c

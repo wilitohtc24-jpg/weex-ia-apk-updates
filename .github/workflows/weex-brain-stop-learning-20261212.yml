@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: bc287e99710014bc27b3ec5d76346408a50d78db
+      SOURCE_SHA: d69b10b6faadf0e5c98ffe551750c76c989fd161
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: bc287e99710014bc27b3ec5d76346408a50d78db
+          ref: d69b10b6faadf0e5c98ffe551750c76c989fd161
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -116,6 +116,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = bab1c8300d5b21476593f6e783339a8b2bb07cc9
           test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = 71f261a46b2551e5ff7c977a682f13724df998a3
           test "$(git hash-object ci/test_crypto_verified_parallel_discovery_v1.py)" = 5ea4cb909b174f2d53ccfdfdff42411a4f75f01c
+          test "$(git hash-object ci/verify_low_memory_no_capability_loss_v1.py)" = 493e49ecd85eb33291d5d1537156257aa4fe3740
           test "$(git hash-object ci/crypto_verified_parallel_discovery_v1.py)" = 308254423c11c9792c69d12049512a350c32c162
           test "$(git hash-object ci/verify_owner_public_market_cancellation_v1.py)" = 3ed28637235814b2d80f56c4474cefa9ee0d71bd
           test "$(git hash-object ci/patch_owner_public_market_cancellation_v1.py)" = 8b29aac7faee6747886e119f11391b9b60b13576

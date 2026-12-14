@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 85066c46354cf68a6dd26da22cfc2c59c8b428d9
+      SOURCE_SHA: 2bf78707a0df0040ad141129999506a07cb271b2
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 85066c46354cf68a6dd26da22cfc2c59c8b428d9
+          ref: 2bf78707a0df0040ad141129999506a07cb271b2
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -114,15 +114,15 @@ jobs:
           test "$(git hash-object ci/patch_provider_outcome_learning.py)" = 393f9c15710a5f7f1a7e7447c46bbb3bd22b45e9
           test "$(git hash-object ci/verify_final_mobile_first_convergence_v1.py)" = 60ec57c636f33afbbc6d2bfb5dc814f8dfcebfc3
           test "$(git hash-object ci/verify_remote_ai_full_context_v1.py)" = d7cfcd75200551424159388df1bff487bafa6e2b
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = a0b2fa4ab96a8ff936e4f75e6fbe3ea06cf23ef4
-          test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = c082e3f2cf0d1bab2a7377d887b9bdbd4fb34b83
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = 4ae3c9d5a21cb3ddc1e9b3361806d3a68f036367
+          test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = be40dc9d0098dba7acb3bdb9763690cd28f96232
           test "$(git hash-object ci/test_crypto_verified_parallel_discovery_v1.py)" = 5ea4cb909b174f2d53ccfdfdff42411a4f75f01c
           test "$(git hash-object ci/verify_low_memory_no_capability_loss_v1.py)" = 493e49ecd85eb33291d5d1537156257aa4fe3740
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MarketScanner.kt)" = fec82d8528ebb9660e960c8890d773baaa1ed0fe
           test "$(git hash-object ci/crypto_verified_parallel_discovery_v1.py)" = 308254423c11c9792c69d12049512a350c32c162
           test "$(git hash-object ci/verify_owner_public_market_cancellation_v1.py)" = 3ed28637235814b2d80f56c4474cefa9ee0d71bd
           test "$(git hash-object ci/patch_owner_public_market_cancellation_v1.py)" = 8b29aac7faee6747886e119f11391b9b60b13576
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexMarketData.kt)" = 49d1b47477ae5ea43c9391c4def314898aa85b0e
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WeexMarketData.kt)" = 95a37e15db82c133b16275b2e89314aa9b41cbe8
           test "$(git hash-object ci/patch_remote_ai_full_context_v2.py)" = cd979a32b85f60d5b58f9cadaefa9c527256bb75
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ReasoningBrain.kt)" = 4d052d9ef120830325b4a23bffa1b081720ad2c3
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAIDecisionEngine.kt)" = 0990267851138bb16fba82551230c341b8107cb6

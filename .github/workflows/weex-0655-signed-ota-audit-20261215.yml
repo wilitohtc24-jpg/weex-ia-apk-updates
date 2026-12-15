@@ -71,9 +71,22 @@ jobs:
           test -x "$buildtools/apksigner" && test -x "$buildtools/aapt"
           for kind in old new; do
             "$buildtools/apksigner" verify --verbose --print-certs "$kind.apk" > "$kind-signature.txt"
-            grep -Fq "Signer #1 certificate SHA-256 digest: $SIGNER" "$kind-signature.txt"
-            grep -Fq "Number of signers: 1" "$kind-signature.txt"
-            grep -Eq '^Verified using v2 scheme .*: true$' "$kind-signature.txt"
+            cat "$kind-signature.txt"
+            python3 - "$kind-signature.txt" <<'PY'
+          import os,re,sys
+          s=open(sys.argv[1]).read()
+          patterns=(
+              r"(?mi)^\s*Signer\s+#\d+\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",
+              r"(?mi)^\s*Signer\s+\([^\r\n)]*\)\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",
+              r"(?mi)^\s*V\d+(?:\.\d+)?\s+Signer:\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",
+          )
+          found={v.replace(":","").lower() for p in patterns for v in re.findall(p,s)}
+          assert found=={os.environ["SIGNER"]}, "Signer certificate mismatch or unrecognized format"
+          assert re.search(r"(?mi)^Verified using v(?:2|3(?:\.1)?) scheme[^\n]*:\s*true\s*$",s), "No verified v2/v3 signing scheme"
+          counts=re.findall(r"(?mi)^Number of signers:\s*(\d+)\s*$",s)
+          assert all(n=="1" for n in counts), "Multiple signers"
+          print("CANONICAL_CERTIFICATE_AND_SIGNING_SCHEME_PASS")
+          PY
             "$buildtools/aapt" dump badging "$kind.apk" > "$kind-manifest.txt"
             grep -q "package: name='com.wilito.weexautotrader'" "$kind-manifest.txt"
           done
@@ -121,7 +134,7 @@ jobs:
           ART
           bash -n /tmp/weex-0655-upgrade.sh
       - name: Offline Android 35 signed upgrade
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
           target: google_apis

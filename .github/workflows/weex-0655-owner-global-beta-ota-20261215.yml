@@ -1,0 +1,135 @@
+# Explicit owner-authorized global TEST BETA, not a complete functional release.
+# Historical beta rollout: audit exact signed binary, stage draft, then promote.
+# The stable 91-requirement acceptance ledger is unchanged and is NOT claimed passed.
+name: WEEX 0.4.655 owner-authorized public TEST BETA OTA
+on:
+  push:
+    branches: [qa/weex-0655-owner-global-beta-ota-20261215]
+    paths: [.github/workflows/weex-0655-owner-global-beta-ota-20261215.yml]
+permissions:
+  contents: write
+concurrency:
+  group: weex-0655-explicit-owner-global-beta-ota
+  cancel-in-progress: false
+jobs:
+  publish-test-beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: wilitohtc24-jpg/weex-ia-apk-updates
+      OLD: v32056930
+      CANDIDATE: v0.4.655-beta
+      TAG: v32338419
+      SHA: e6b3d07c02aa7f47ced4d75833d9a120d0dc76345ada0e664bd6478aaf086158
+      BYTES: "64465425"
+      SIGNER: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+    steps:
+      - name: Require exact audited beta and successful source and signed upgrade runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$REPO"
+          test "$GITHUB_REF" = "refs/heads/qa/weex-0655-owner-global-beta-ota-20261215"
+          mkdir -p /tmp/weex-0655-rollout
+          cd /tmp/weex-0655-rollout
+          gh api "repos/$REPO/releases/latest" > latest.json
+          gh api "repos/$REPO/releases/tags/$CANDIDATE" > beta.json
+          gh api "repos/$REPO/actions/runs/49628698947" > source.json
+          gh api "repos/$REPO/actions/runs/49648329017" > audit.json
+          python3 - <<'PY'
+          import json,os
+          def load(n): return json.load(open(n+".json"))
+          latest,beta=load("latest"),load("beta")
+          assert latest["tag_name"]==os.environ["OLD"] and latest["draft"] is False and latest["prerelease"] is False
+          assert beta["tag_name"]==os.environ["CANDIDATE"] and beta["draft"] is False and beta["prerelease"] is True
+          a=[x for x in beta["assets"] if x["name"]=="WEEX-IA-Trader-0.4.655.apk"]
+          assert len(a)==1 and a[0]["state"]=="uploaded"
+          assert a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
+          for n,sha in (("source","90971e5a50588e39d273e25c68c67a49b2ee9bca"),("audit","7920c96ef35aa9aa85d2be3b6574ca2aa94b8111")):
+              run=load(n)
+              assert run["head_sha"]==sha and run["status"]=="completed" and run["conclusion"]=="success"
+          print("WEEX_0655_OWNER_BETA_SOURCE_AND_BINARY_AUDIT_MATCH")
+          PY
+          gh release download "$CANDIDATE" --repo "$REPO" --pattern WEEX-IA-Trader-0.4.655.apk --output WEEX-IA-Trader-release.apk
+          test "$(stat -c %s WEEX-IA-Trader-release.apk)" = "$BYTES"
+          test "$(sha256sum WEEX-IA-Trader-release.apk | cut -d' ' -f1)" = "$SHA"
+          buildtools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$buildtools/apksigner" verify --verbose --print-certs WEEX-IA-Trader-release.apk > signer.txt
+          python3 - <<'PY'
+          import os,re
+          s=open("signer.txt").read()
+          patterns=(r"(?mi)^\s*Signer\s+#\d+\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",r"(?mi)^\s*Signer\s+\([^\r\n)]*\)\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$",r"(?mi)^\s*V\d+(?:\.\d+)?\s+Signer:\s+certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]+)\s*$")
+          assert {v.replace(":","").lower() for p in patterns for v in re.findall(p,s)}=={os.environ["SIGNER"]}
+          assert re.search(r"(?mi)^Verified using v(?:2|3(?:\.1)?) scheme[^\n]*:\s*true\s*$",s)
+          assert all(n=="1" for n in re.findall(r"(?mi)^Number of signers:\s*(\d+)\s*$",s))
+          PY
+          "$buildtools/aapt" dump badging WEEX-IA-Trader-release.apk > manifest.txt
+          grep -q "package: name='com.wilito.weexautotrader' versionCode='32338419' versionName='0.4.655'" manifest.txt
+          echo WEEX_0655_EXACT_SIGNED_BETA_RECHECK_PASS
+      - name: Create new draft using the identical APK, with explicit beta warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-0655-rollout
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$OLD"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Version already exists; stop without overwriting"; exit 1
+          fi
+          cat > notes.md <<EOF
+          WEEX_OTA_RELEASE_APPROVED_V1
+          WEEX_OTA_PUBLIC_TEST_BETA_V1
+          WEEX_0655_OWNER_AUTHORIZED_GLOBAL_TEST_20261215_V1
+
+          **BETA pública voluntaria para pruebas en SIM o DEMO.**
+          El propietario autorizó expresamente ofrecer esta misma APK a todos mediante ACTUALIZAR.
+          No es una certificación funcional ni una versión final. No se han aceptado los 91 requisitos.
+          La protección del tercer STOP REAL, aprendizaje REAL, scalping y comportamiento térmico completo siguen sin validación.
+          No se recomienda usar fondos reales para probar esta versión. Comprueba tus posiciones y órdenes directamente en WEEX antes de actualizar. No se garantiza rentabilidad, protección ni ejecución REAL.
+          Instala encima de tu APK anterior, sin desinstalar ni borrar datos. Android solicita confirmar la instalación.
+          La prueba de instalación offline sobre la versión anterior conservó la identidad de instalación y arrancó correctamente; no demuestra conservación de todos los datos poblados.
+
+          Versión: 0.4.655 (32338419)
+          SHA-256: $SHA
+          Bytes: $BYTES
+          Firmante original SHA-256: $SIGNER
+          Package: com.wilito.weexautotrader
+          QA de fuente: https://github.com/$REPO/actions/runs/49628698947
+          Auditoría independiente de APK y actualización offline: https://github.com/$REPO/actions/runs/49648329017
+
+          El marcador OTA representa autorización de distribución beta, no aceptación funcional de la matriz.
+          EOF
+          gh release create "$TAG" WEEX-IA-Trader-release.apk --repo "$REPO" --target main --draft --prerelease --title "WEEX IA Trader 0.4.655 — BETA de prueba (SIM/DEMO)" --notes-file notes.md
+          gh api "repos/$REPO/releases/tags/$TAG" > draft.json
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open("draft.json"))
+          assert d["draft"] is True and d["prerelease"] is True
+          assert d["tag_name"]==os.environ["TAG"] and os.environ["SHA"] in d["body"]
+          assert "WEEX_OTA_PUBLIC_TEST_BETA_V1" in d["body"]
+          a=d["assets"]
+          assert len(a)==1 and a[0]["name"]=="WEEX-IA-Trader-release.apk" and a[0]["state"]=="uploaded"
+          assert a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
+          open("release-id","w").write(str(d["id"]))
+          print("WEEX_0655_EXACT_SIGNED_TEST_BETA_STAGED")
+          PY
+      - name: Offer owner-approved test beta via existing voluntary update channel
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-0655-rollout
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$OLD"
+          gh api --method PATCH "repos/$REPO/releases/$(cat release-id)" -F draft=false -F prerelease=false -f make_latest=true > promoted.json
+          gh api "repos/$REPO/releases/latest" > actual.json
+          python3 - <<'PY'
+          import json,os
+          p=json.load(open("promoted.json"));r=json.load(open("actual.json"))
+          assert r["id"]==p["id"]==int(open("release-id").read())
+          assert r["tag_name"]==os.environ["TAG"] and r["draft"] is False and r["prerelease"] is False and r["published_at"]
+          assert "BETA" in r["name"] and "WEEX_OTA_RELEASE_APPROVED_V1" in r["body"] and "WEEX_OTA_PUBLIC_TEST_BETA_V1" in r["body"] and os.environ["SHA"] in r["body"]
+          a=r["assets"]
+          assert len(a)==1 and a[0]["name"]=="WEEX-IA-Trader-release.apk" and a[0]["state"]=="uploaded"
+          assert a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
+          assert a[0]["browser_download_url"]=="https://github.com/"+os.environ["REPO"]+"/releases/download/"+os.environ["TAG"]+"/WEEX-IA-Trader-release.apk"
+          print("WEEX_0655_GLOBAL_TEST_BETA_VISIBLE_IN_LATEST_NO_REBUILD_NO_FULL_FUNCTIONAL_CERTIFICATION")
+          PY

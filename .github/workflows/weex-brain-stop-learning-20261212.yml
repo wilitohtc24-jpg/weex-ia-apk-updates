@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: f737131bc60e5d7526677ed363934a3edeb38a2a
+      SOURCE_SHA: 6f11e313464a27bce0f23778cca28f4b25e238c0
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: f737131bc60e5d7526677ed363934a3edeb38a2a
+          ref: 6f11e313464a27bce0f23778cca28f4b25e238c0
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -286,7 +286,9 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 14a55c2d2a277a73267d8f83660df03f7001d007
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 98d04c153ae83517aef04bceff7450a602d66d40
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WalkForwardChronologicalExecutionTest.kt)" = 866ceb8f9d4b4c8b90459bdefaa5f0f42c4a5646
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WalkForwardValidator.kt)" = 3f7f07c90f7e229c419bb351e9a86588bb06a098
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ChannelRetestScalpResearch.kt)" = 9cc46c16fd6b8207cbb40bd3f2709ed3cdcfecab
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ChannelRetestScalpNetProposal.kt)" = 847e34722e9b833f02725c6bc079b459ce9437ea
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ChannelRetestScalpNetProposalTest.kt)" = ff2335237d5fa56fc52e0c93bbb9ebb767d0803d

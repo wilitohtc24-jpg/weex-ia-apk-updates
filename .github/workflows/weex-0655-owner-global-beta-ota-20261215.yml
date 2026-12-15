@@ -67,51 +67,29 @@ jobs:
           "$buildtools/aapt" dump badging WEEX-IA-Trader-release.apk > manifest.txt
           grep -q "package: name='com.wilito.weexautotrader' versionCode='32338419' versionName='0.4.655'" manifest.txt
           echo WEEX_0655_EXACT_SIGNED_BETA_RECHECK_PASS
-      - name: Create new draft using the identical APK, with explicit beta warnings
+      - name: Recover existing exact draft from previous staging attempt without uploading again
         shell: bash
         run: |
           set -euo pipefail
           cd /tmp/weex-0655-rollout
           test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$OLD"
-          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            echo "Version already exists; stop without overwriting"; exit 1
-          fi
-          cat > notes.md <<EOF
-          WEEX_OTA_RELEASE_APPROVED_V1
-          WEEX_OTA_PUBLIC_TEST_BETA_V1
-          WEEX_0655_OWNER_AUTHORIZED_GLOBAL_TEST_20261215_V1
-
-          **BETA pública voluntaria para pruebas en SIM o DEMO.**
-          El propietario autorizó expresamente ofrecer esta misma APK a todos mediante ACTUALIZAR.
-          No es una certificación funcional ni una versión final. No se han aceptado los 91 requisitos.
-          La protección del tercer STOP REAL, aprendizaje REAL, scalping y comportamiento térmico completo siguen sin validación.
-          No se recomienda usar fondos reales para probar esta versión. Comprueba tus posiciones y órdenes directamente en WEEX antes de actualizar. No se garantiza rentabilidad, protección ni ejecución REAL.
-          Instala encima de tu APK anterior, sin desinstalar ni borrar datos. Android solicita confirmar la instalación.
-          La prueba de instalación offline sobre la versión anterior conservó la identidad de instalación y arrancó correctamente; no demuestra conservación de todos los datos poblados.
-
-          Versión: 0.4.655 (32338419)
-          SHA-256: $SHA
-          Bytes: $BYTES
-          Firmante original SHA-256: $SIGNER
-          Package: com.wilito.weexautotrader
-          QA de fuente: https://github.com/$REPO/actions/runs/49628698947
-          Auditoría independiente de APK y actualización offline: https://github.com/$REPO/actions/runs/49648329017
-
-          El marcador OTA representa autorización de distribución beta, no aceptación funcional de la matriz.
-          EOF
-          gh release create "$TAG" WEEX-IA-Trader-release.apk --repo "$REPO" --target main --draft --prerelease --title "WEEX IA Trader 0.4.655 — BETA de prueba (SIM/DEMO)" --notes-file notes.md
-          gh api "repos/$REPO/releases/tags/$TAG" > draft.json
+          gh api --paginate "repos/$REPO/releases?per_page=100" --slurp > release-pages.json
           python3 - <<'PY'
           import json,os
-          d=json.load(open("draft.json"))
-          assert d["draft"] is True and d["prerelease"] is True
-          assert d["tag_name"]==os.environ["TAG"] and os.environ["SHA"] in d["body"]
-          assert "WEEX_OTA_PUBLIC_TEST_BETA_V1" in d["body"]
+          pages=json.load(open("release-pages.json"))
+          candidates=[d for page in pages for d in page if d.get("tag_name") in (os.environ["TAG"],"untagged-880d499e3085b8b9dfe5")]
+          assert len(candidates)==1,"Expected exactly one existing draft; never create another"
+          d=candidates[0]
+          assert d["draft"] is True and d["prerelease"] is True and d["published_at"] is None
+          assert d["name"]=="WEEX IA Trader 0.4.655 — BETA de prueba (SIM/DEMO)"
+          assert "WEEX_0655_OWNER_AUTHORIZED_GLOBAL_TEST_20261215_V1" in d["body"]
+          assert "WEEX_OTA_RELEASE_APPROVED_V1" in d["body"] and "WEEX_OTA_PUBLIC_TEST_BETA_V1" in d["body"]
+          assert os.environ["SHA"] in d["body"] and os.environ["SIGNER"] in d["body"]
           a=d["assets"]
           assert len(a)==1 and a[0]["name"]=="WEEX-IA-Trader-release.apk" and a[0]["state"]=="uploaded"
           assert a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
           open("release-id","w").write(str(d["id"]))
-          print("WEEX_0655_EXACT_SIGNED_TEST_BETA_STAGED")
+          print("WEEX_0655_EXISTING_EXACT_SIGNED_TEST_BETA_DRAFT_RECOVERED",d["id"])
           PY
       - name: Offer owner-approved test beta via existing voluntary update channel
         shell: bash
@@ -119,7 +97,7 @@ jobs:
           set -euo pipefail
           cd /tmp/weex-0655-rollout
           test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$OLD"
-          gh api --method PATCH "repos/$REPO/releases/$(cat release-id)" -F draft=false -F prerelease=false -f make_latest=true > promoted.json
+          gh api --method PATCH "repos/$REPO/releases/$(cat release-id)" -f tag_name="$TAG" -f target_commitish=main -F draft=false -F prerelease=false -f make_latest=true > promoted.json
           gh api "repos/$REPO/releases/latest" > actual.json
           python3 - <<'PY'
           import json,os

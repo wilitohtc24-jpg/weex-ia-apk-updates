@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: d935ee39ca048fdfc61483e54a486421cd8c02cd
+      SOURCE_SHA: f4ba1d2e1a6a8ffffb8ee79c0b1c94a50a386c99
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: d935ee39ca048fdfc61483e54a486421cd8c02cd
+          ref: f4ba1d2e1a6a8ffffb8ee79c0b1c94a50a386c99
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -187,9 +187,9 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalGeneralAiEngine.kt)" = cb2137b453c589a88a9aa2060b1f3036c3be7896
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TradeDatabase.kt)" = 0a56d543206a249676d605bdc59555f65a4b1ba4
           test "$(git hash-object ci/verify_market_intelligence_closed_walk_forward_v1.py)" = 6d5ca0d0780300d762bfc6c1e468406a92f6bdb3
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/IndicatorExactEvaluationReuseTest.kt)" = 0213552e685ab52feeac03a9f83f75fab6be5f71
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/IndicatorExactEvaluationReuseTest.kt)" = 9ba5eb71abfe125393187bbd34bf93955fd2b052
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MarketIntelligence.kt)" = 41ca3b0658381a69a537a056aaa57d7a24e93235
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Indicators.kt)" = db1f9e535df99611d05a5c04711d3c1dc91bc263
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Indicators.kt)" = d59390e58e8861a6ed7daeb548cd901a2fbe7031
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SimulationCertifiedPreferenceScopePolicy.kt)" = 7e53beda59cb54df531aaad24c322d4ba6f25095
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SimulationStrategyHandoffPolicy.kt)" = 7f933b2a44d39b575a73eced3982464123d4be14
           test "$(git hash-object ci/multistrategy_current_authority_source_v1.py)" = 5fd1255aecfbbf5d3866eee9ba00dcd7f97c815b

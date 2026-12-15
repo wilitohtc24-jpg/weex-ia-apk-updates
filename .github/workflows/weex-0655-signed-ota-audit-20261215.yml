@@ -1,0 +1,133 @@
+name: WEEX 0.4.655 exact signed OTA artifact and in-place upgrade audit (NO PUBLISH)
+on:
+  push:
+    branches: [qa/weex-0655-signed-ota-audit-20261215]
+    paths: [.github/workflows/weex-0655-signed-ota-audit-20261215.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      REPO: wilitohtc24-jpg/weex-ia-apk-updates
+      BETA_TAG: v0.4.655-beta
+      VERSION: "32338419"
+      SHA: e6b3d07c02aa7f47ced4d75833d9a120d0dc76345ada0e664bd6478aaf086158
+      BYTES: "64465425"
+      SIGNER: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+    steps:
+      - name: Verify read-only published metadata and download exact signed binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/weex-0655-audit
+          cd /tmp/weex-0655-audit
+          gh api "repos/$REPO/releases/tags/$BETA_TAG" > beta.json
+          gh api "repos/$REPO/releases/latest" > prior.json
+          python3 - <<'PY'
+          import json,os,re,pathlib
+          beta=json.load(open("beta.json"))
+          prior=json.load(open("prior.json"))
+          assert beta["tag_name"]==os.environ["BETA_TAG"]
+          assert beta["draft"] is False and beta["prerelease"] is True and beta["published_at"]
+          assets=[a for a in beta["assets"] if a["name"]=="WEEX-IA-Trader-0.4.655.apk"]
+          assert len(assets)==1
+          a=assets[0]
+          assert a["state"]=="uploaded" and a["size"]==int(os.environ["BYTES"])
+          assert a["digest"]=="sha256:"+os.environ["SHA"]
+          assert a["browser_download_url"]=="https://github.com/"+os.environ["REPO"]+"/releases/download/"+os.environ["BETA_TAG"]+"/"+a["name"]
+          assert prior["draft"] is False and prior["prerelease"] is False and prior["published_at"]
+          assert re.fullmatch(r"v[0-9]{7,10}",prior["tag_name"])
+          version=int(prior["tag_name"][1:])
+          assert version<int(os.environ["VERSION"])
+          olds=[x for x in prior["assets"] if x["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(olds)==1
+          old=olds[0]
+          assert old["state"]=="uploaded" and re.fullmatch(r"sha256:[a-f0-9]{64}",old["digest"])
+          assert old["digest"][7:] in prior["body"].lower() and "WEEX_OTA_RELEASE_APPROVED_V1" in prior["body"]
+          assert old["browser_download_url"]=="https://github.com/"+os.environ["REPO"]+"/releases/download/"+prior["tag_name"]+"/"+old["name"]
+          pathlib.Path("prior-tag").write_text(prior["tag_name"])
+          pathlib.Path("prior-version").write_text(str(version))
+          pathlib.Path("prior-sha").write_text(old["digest"][7:])
+          pathlib.Path("prior-size").write_text(str(old["size"]))
+          print("WEEX_0655_EXACT_BETA_METADATA_MATCH; prior OTA "+prior["tag_name"])
+          PY
+          gh release download "$BETA_TAG" --repo "$REPO" --pattern WEEX-IA-Trader-0.4.655.apk --output new.apk
+          gh release download "$(cat prior-tag)" --repo "$REPO" --pattern WEEX-IA-Trader-release.apk --output old.apk
+          test "$(stat -c %s new.apk)" = "$BYTES"
+          test "$(sha256sum new.apk | cut -d' ' -f1)" = "$SHA"
+          test "$(stat -c %s old.apk)" = "$(cat prior-size)"
+          test "$(sha256sum old.apk | cut -d' ' -f1)" = "$(cat prior-sha)"
+          echo WEEX_0655_PUBLIC_ARTIFACT_SHA_AND_BYTES_MATCH
+      - name: Independently verify original APK signing certificate and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-0655-audit
+          buildtools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -x "$buildtools/apksigner" && test -x "$buildtools/aapt"
+          for kind in old new; do
+            "$buildtools/apksigner" verify --verbose --print-certs "$kind.apk" > "$kind-signature.txt"
+            grep -Fq "Signer #1 certificate SHA-256 digest: $SIGNER" "$kind-signature.txt"
+            grep -Fq "Number of signers: 1" "$kind-signature.txt"
+            grep -Eq '^Verified using v2 scheme .*: true$' "$kind-signature.txt"
+            "$buildtools/aapt" dump badging "$kind.apk" > "$kind-manifest.txt"
+            grep -q "package: name='com.wilito.weexautotrader'" "$kind-manifest.txt"
+          done
+          grep -q "versionCode='$VERSION'" new-manifest.txt
+          grep -q "versionName='0.4.655'" new-manifest.txt
+          grep -q "versionCode='$(cat prior-version)'" old-manifest.txt
+          echo WEEX_0655_ORIGINAL_SIGNER_PACKAGE_VERSION_VERIFIED
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare disposable offline upgrade smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/weex-0655-upgrade.sh <<'ART'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd /tmp/weex-0655-audit
+          pkg=com.wilito.weexautotrader
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb install old.apk | grep -q Success
+          before="$(adb shell dumpsys package "$pkg")"
+          echo "$before" | grep -q "versionCode=$(cat prior-version)"
+          first="$(printf '%s\n' "$before" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
+          test -n "$first"
+          adb install -r new.apk | grep -q Success
+          after="$(adb shell dumpsys package "$pkg")"
+          echo "$after" | grep -q "versionCode=32338419"
+          test "$first" = "$(printf '%s\n' "$after" | grep 'firstInstallTime=' | head -1 | tr -d '\r')"
+          adb logcat -c
+          adb shell am start -W -n "$pkg/.LauncherActivity" | grep -q 'Status: ok'
+          resumed=0
+          for i in $(seq 1 45); do
+            focus="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mTopResumedActivity' || true)"
+            if printf '%s' "$focus" | grep -q "$pkg/.MainActivity"; then resumed=1;break;fi
+            sleep 1
+          done
+          test "$resumed" = 1
+          test -n "$(adb shell pidof "$pkg" | tr -d '\r')"
+          if adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|java.lang.VerifyError';then exit 1;fi
+          echo WEEX_0655_SIGNED_INPLACE_UPGRADE_OFFLINE_PASS_NO_OTA_NO_ORDERS
+          ART
+          bash -n /tmp/weex-0655-upgrade.sh
+      - name: Offline Android 35 signed upgrade
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash /tmp/weex-0655-upgrade.sh

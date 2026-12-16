@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 066fc76bdfab06a12ab780f2126827f02ecdbae4
+      SOURCE_SHA: 68e20572ba6b60f85bf8cccfc37a30fe905fc710
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 066fc76bdfab06a12ab780f2126827f02ecdbae4
+          ref: 68e20572ba6b60f85bf8cccfc37a30fe905fc710
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -231,7 +231,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WideRatchetFreshnessTest.kt)" = 7f1a99795bfc295ca639f827632edf969c7547dc
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ResearchHub.kt)" = d73544c343b0fbcd4b3f9d231fc6cb07e6a973e8
           test "$(git hash-object ci/patch_collective_resync.py)" = 774605c9ff8c82c7813311d86c34ef15a2452796
-          test "$(git hash-object ci/test_ai_presence_shared_home_clock_v2.py)" = fed41fb77b894a095dbdeab079bd4d9f0cca8c7e
+          test "$(git hash-object ci/test_ai_presence_shared_home_clock_v2.py)" = 150aca3da2265ce267b223cded9ee7f76bb05952
           test "$(git hash-object ci/patch_final_atomic_sqlite_backup_v1.py)" = 5b704128f657e9e87b18fc382cc57723da16342f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/DeviceResourcePolicy.kt)" = d6e224a8d99a60526622beafc73dbd8a66508e89
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/DeviceResourcePolicyTest.kt)" = 0f590b2831e8faffbe1ab6985a0d0fc9e23bd131

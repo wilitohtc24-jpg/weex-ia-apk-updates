@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 8b60dad88eae135df88b6b2687ecc24241ab6fa7
+      SOURCE_SHA: d091a0e84c6ee4cad14ac257629e1edfda273528
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 8b60dad88eae135df88b6b2687ecc24241ab6fa7
+          ref: d091a0e84c6ee4cad14ac257629e1edfda273528
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -30,8 +30,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git hash-object ci/patch_final_sim_loss_review_reset_guard_v1.py)" = "22559579ae972c28fc2208847caa193c11c90b0e"
           test "$(git hash-object ci/patch_final_manual_gate_weex_v3_close_v1.py)" = "4037e972648bb59e797581b3b109805cfdd26a4b"
-          test "$(git hash-object ci/verify_final_manual_apk_gate.py)" = "0ffcf93d89871f53ef1771caee116fe073f2adcd"
-          test "$(git hash-object ci/verify_final_stage_verifier_coherence.py)" = "2683bb519141534e97de76f3c122b5bc713008a4"
+          test "$(git hash-object ci/verify_final_manual_apk_gate.py)" = "8e6882ab61156c284810bd399bc3cd03ea15b5b4"
+          test "$(git hash-object ci/verify_final_stage_verifier_coherence.py)" = "3eb103b99926a29e6c7b1b69614540aed84d1a8d"
           test "$(git hash-object ci/patch_backup_policy.py)" = "5b309f2106141c88aa1f4c6e73e38ababf19d0de"
           test "$(git hash-object ci/patch_real_update_position_recovery_v1.py)" = "f30292948200474c23b9b06cca65f62169bae1b9"
           test "$(git hash-object ci/verify_real_update_position_recovery_v1.py)" = "72ec1e32ff2b8fbc2c037ed150829f3d7014c775"
@@ -418,6 +418,16 @@ jobs:
               ("SOURCE_SCOPED_REAL_AUTHORITY",r"REAL PER-MARKET AUTHORITY|REAL anticipatory parity",),
               ("SOURCE_LOCAL_MODE_CONTINUITY",r"TRADING MODE CONTINUITY|REAL UPDATE RECOVERY",),
               ("SOURCE_FINAL_COHERENCE",r"FINAL VERIFIER COHERENCE|FINAL MANUAL GATE",),
+              ("SOURCE_MANUAL_PLANNER",r"FINAL MANUAL GATE[^\n]*(RealDecisionPlanner\.kt|PredictiveTargetAdvisor\.kt|ProfitEfficientSizingPolicy\.kt|REAL learned/bootstrap)",),
+              ("SOURCE_MANUAL_RISK",r"FINAL MANUAL GATE[^\n]*(RiskEngine\.kt|StrategyParityPolicy\.kt|ReachableTargetPolicy\.kt|owner per-entry cap|owner20)",),
+              ("SOURCE_MANUAL_DATA",r"FINAL MANUAL GATE[^\n]*(CompleteDecisionGate\.kt|RegressionTest\.kt|NetEdgeScorerTest\.kt|ReachableTargetPolicyTest\.kt)",),
+              ("SOURCE_MANUAL_SERVICE",r"FINAL MANUAL GATE[^\n]*(TraderService\.kt|REAL prospective pending-entry|REAL scanner|selector missing|timeframe rotation)",),
+              ("SOURCE_MANUAL_POSITION",r"FINAL MANUAL GATE[^\n]*(RealPortfolioOrderScope|RealExecutionEngine\.kt|RealAIExitEngine\.kt|WeexPrivateApi\.kt|signed uncertain WEEX|reservation)",),
+              ("SOURCE_MANUAL_CLOUD",r"FINAL MANUAL GATE[^\n]*(AppUpdater\.kt|app_update_monotonic|collective|SwarmIntelligence|CollectiveUsePolicy)",),
+              ("SOURCE_MANUAL_READINESS",r"FINAL MANUAL GATE[^\n]*(RealReadiness\.kt|ModelGovernance\.kt|OfficialDemoValidation\.kt|SafetyController\.kt)",),
+              ("SOURCE_MANUAL_DB",r"FINAL MANUAL GATE[^\n]*(TradeDatabase\.kt|Diagnostics\.kt|v15 unsafe downgrade)",),
+              ("SOURCE_MANUAL_BUILD",r"FINAL MANUAL GATE[^\n]*(codemagic\.yaml|android\.yml|build\.gradle\.kts|bitrise_release\.sh|final_release_tail\.py|\.md:)",),
+              ("SOURCE_MANUAL_LINKED_VERIFY",r"FINAL MANUAL GATE[^\n]*ci/verify_[a-z0-9_]+\.py",),
               ("SOURCE_SIM_RESET_GUARD",r"FINAL_SIM_LOSS_REVIEW_RESET_GUARD_V1",),
               ("SOURCE_ASSERTION",r"AssertionError",),
               ("SOURCE_WAIT_ROTATION",r"WAIT/ROTATION TRUTH",),

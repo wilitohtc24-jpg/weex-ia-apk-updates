@@ -413,6 +413,21 @@ jobs:
           context="\n".join(line for line in data.splitlines() if line.startswith("PRESIGN_FAILURE_CONTEXT "))
           for scope,flags in sorted(set(re.findall(r"ROTATION_GATE_PROBE=(REAL|SIM):([01]{5})",context))):
               print("ROTATION_GATE_PROBE="+scope+":"+flags)
+          # Identify forbidden marker by fixed ordinal, never expose source.
+          selector_forbidden=(".take(MAX_MARKETS)","private const val MAX_MARKETS=4","private const val MAX_MARKETS=5","MIN_DIRECTION_CONFIDENCE=0.55","val marketGroups=ranked.chunked(MAX_MARKETS)","val intervalGroups=eligibleIntervals.chunked(MAX_INTERVALS)","private var scanCycle=0")
+          forbidden_groups=(
+              ("REAL selector","REAL_SELECTOR",selector_forbidden),
+              ("SIM selector","SIM_SELECTOR",selector_forbidden),
+              ("CompleteDecisionGate","DECISION_GATE",("confidence>=0.65","confidence>=0.55 &&","minimumExecutionConfidence=if(simulationMode)0.55 else 0.65","val minimumExecutionConfidence=0.55","ejecución REAL (65%)")),
+              ("TraderService","SERVICE",("scanIntervals=listOf(strategyInterval,","TradingConfig.interval.value=positionInterval","val previousInterval=TradingConfig.interval.value")),
+              ("REAL AI explicit context","REAL_AI",("val timeframe=TradingConfig.interval.value",)),
+              ("SafetyController readiness","SAFETY",("!RealReadinessState.assessment.value.ready -> SafetyPermission.Blocked(",)),
+          )
+          for label,scope,markers in forbidden_groups:
+              details=re.findall(re.escape("WAIT/ROTATION TRUTH stale/regressed in "+label+": ")+r"([^\r\n]+)",context)
+              if details:
+                  flags="".join(str(int(any(marker in value for value in details))) for marker in markers)
+                  print("ROTATION_FORBID_PROBE="+scope+":"+flags)
           # Only bounded line numbers and names of existing CI scripts.
           # No source excerpts, assertion arguments, request bodies or secrets.
           hits=re.findall(r"WEEX_RELEASE_ERRTRAP line=(\d+) rc=(\d+)",data)

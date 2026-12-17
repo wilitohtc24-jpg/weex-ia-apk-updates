@@ -336,7 +336,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "bae07bf1f5b422379032c2334d57d2c59e40cfa8"
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "2a4eb4840014eef26db99fa18e915f80e2b98076"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicy.kt)" = dcee38e22d20fbfa8e94b8492620c8752aa968a5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPersistenceTest.kt)" = a1f94b55cb4306306afd62468d626a4489c14bc7

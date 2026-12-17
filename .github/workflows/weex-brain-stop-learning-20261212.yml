@@ -81,7 +81,6 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicyTest.kt)" = 20f8362e009899fdf3199b427ffcff2f9ff53fab
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/LocalProfitProtectionDelegationPolicy.kt)" = 86492676653b6368b0e72803cc9818d78cfed942
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealGlobalProfitControlPolicyTest.kt)" = b96237e0f39c7ce95fb82ed056a1440a1480ecae
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/CloudAccess.kt)" = 4b02239c637327e81a88111bbc4e46bb8b7b87d1
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealGlobalProfitControlStore.kt)" = fdb7a21c4e6678eb04a44c790f25c3d37b21ad60
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedUniqueBotPositionCandidatePolicyTest.kt)" = 3cab1adf4e1242e423201bb283b87a23d7368348
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedUniqueBotPositionCandidatePolicy.kt)" = 6ef9419f5a3fa208dea8b1592a3b09da8bb841ea

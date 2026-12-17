@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 5263faded22db8f65b2580f27a4a4e30f64ce1e1
+      SOURCE_SHA: df88bd13dccd2dbb6958a05ff0868e304836fc00
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 5263faded22db8f65b2580f27a4a4e30f64ce1e1
+          ref: df88bd13dccd2dbb6958a05ff0868e304836fc00
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_profitability_selector_evolved_v1.py)" = "c9735f17f63bb2ed308c8d60613c1a5476c34cec"
           test "$(git hash-object ci/verify_brain_confidence_calibration_ui_v1.py)" = "aaad0ad1e3a6f50c19e548f95a1c0e016dcee529"
           test "$(git hash-object ci/patch_brain_confidence_calibration_ui_v1.py)" = "b5eb6ced5d051f8ff17f9f3d551c7d004c886a8d"
           test "$(git hash-object ci/test_exact_entry_provenance_service_handoff_v1.py)" = "ba5d14eb064a81a34e80cba6eb84a5186af9fc70"

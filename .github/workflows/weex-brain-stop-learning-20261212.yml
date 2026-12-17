@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: f55f6781a20e96f271c47399135454843198b47c
+      SOURCE_SHA: 3e56ef84d6151018afb29d1618950dfa75a9fa56
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: f55f6781a20e96f271c47399135454843198b47c
+          ref: 3e56ef84d6151018afb29d1618950dfa75a9fa56
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,8 +28,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object ci/verify_final_manual_apk_gate.py)" = "89dc9cacbaabd59ede37995a309681e23b077749"
-          test "$(git hash-object ci/verify_final_stage_verifier_coherence.py)" = "364a089637aac2da157465a788e906a5b65e2458"
+          test "$(git hash-object ci/patch_final_manual_gate_weex_v3_close_v1.py)" = "4037e972648bb59e797581b3b109805cfdd26a4b"
+          test "$(git hash-object ci/verify_final_manual_apk_gate.py)" = "0ffcf93d89871f53ef1771caee116fe073f2adcd"
+          test "$(git hash-object ci/verify_final_stage_verifier_coherence.py)" = "2683bb519141534e97de76f3c122b5bc713008a4"
           test "$(git hash-object ci/patch_backup_policy.py)" = "5b309f2106141c88aa1f4c6e73e38ababf19d0de"
           test "$(git hash-object ci/patch_real_update_position_recovery_v1.py)" = "f30292948200474c23b9b06cca65f62169bae1b9"
           test "$(git hash-object ci/verify_real_update_position_recovery_v1.py)" = "72ec1e32ff2b8fbc2c037ed150829f3d7014c775"

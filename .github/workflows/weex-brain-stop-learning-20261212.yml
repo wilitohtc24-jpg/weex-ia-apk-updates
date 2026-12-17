@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1864dbbb0285923e40e2d1abaa67b94160d54cd5
+      SOURCE_SHA: ca87933052c7fa7062820a110e6c1bfe15784da5
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1864dbbb0285923e40e2d1abaa67b94160d54cd5
+          ref: ca87933052c7fa7062820a110e6c1bfe15784da5
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_real_adaptive_profit_binding_v2.py)" = d7c6410d51cf8841e24339abc4fe9cd81ffec314
           test "$(git hash-object ci/verify_recovery_hotfix_bundle.py)" = 483b1a23c3b86700b0d6a4bbd321da958299355c
           test "$(git hash-object ci/test_recovery_hotfix_modern_loss_review_v1.py)" = 08cfbe800a49fe4011c04fbbac3249091ba111a1
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealHistoricalProtectiveClosePolicy.kt)" = c9d548088258adedec9ac13f3aaa7602f83d7659
@@ -401,6 +402,7 @@ jobs:
               ("SOURCE_RESEARCH_GUARD",r"research|swarm|collective",),
               ("SOURCE_ANCHOR_MISSING",r"anchor|MISSING_ANCHOR|not found",),
               ("SOURCE_ASSERTION",r"AssertionError",),
+              ("SOURCE_ADAPTIVE_TP_BINDING",r"REAL ADAPTIVE PROFIT BINDING V2|adaptive TP exact-binding",),
               ("SOURCE_RECOVERY_SCOPED_SIGNAL",r"RECOVERY PAPER SCOPED SIGNAL",),
               ("SOURCE_RECOVERY_INVARIANT",r"recovery invariant missing|recovery invariant requires one of",),
               ("SOURCE_DRY_RUN_MATERIALIZATION",r"DRY RUN MATERIALIZATION FAILED",),

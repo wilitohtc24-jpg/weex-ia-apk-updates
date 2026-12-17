@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: f43fa537072a0074833e5926cc8344016475e599
+      SOURCE_SHA: bcade7473484403f2ee0a012fe5ab221c17d7f68
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: f43fa537072a0074833e5926cc8344016475e599
+          ref: bcade7473484403f2ee0a012fe5ab221c17d7f68
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/patch_modern_ui_refresh_v1.py)" = "151a059aefb71e9987d33f3d832fbb2e0a76a545"
           test "$(git hash-object ci/patch_cloud_gateway_failover_v1.py)" = "7e6c91c1779d8a089cd3875e8b976a7e9a22515a"
           test "$(git hash-object ci/test_real_execution_protective_stop_scope_v1.py)" = "7b1f0fde7f1f02ed231923b962f700c608f6981e"
           test "$(git hash-object ci/real_execution_protective_stop_scope_v1.py)" = "dd4aec127ac6946a80246b5ecb8c4fcdb81add28"

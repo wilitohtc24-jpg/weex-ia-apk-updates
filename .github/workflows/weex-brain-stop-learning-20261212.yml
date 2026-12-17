@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 29859b453e321708306eef2be9187fd9b5e92ebc
+      SOURCE_SHA: 0162efe2426ddc318155b75ff8ecd6b66cc5f94c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 29859b453e321708306eef2be9187fd9b5e92ebc
+          ref: 0162efe2426ddc318155b75ff8ecd6b66cc5f94c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -315,7 +315,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "e60855493918cec415e5d0f228e738c5fbe0e7b8"
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "8e6d9d3a68887a7dfb5ae5c6e6bf1c983c5b6e17"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicy.kt)" = dcee38e22d20fbfa8e94b8492620c8752aa968a5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPersistenceTest.kt)" = a1f94b55cb4306306afd62468d626a4489c14bc7
@@ -409,6 +409,14 @@ jobs:
           names=re.findall(r'\b(?:test|verify|patch|apply)_[A-Za-z0-9_]+\.py\b',context)
           for name in list(dict.fromkeys(n for n in names if n in known))[:8]:
               print("SOURCE_GUARD_SCRIPT="+name)
+          # The deepest failing nested step takes precedence over wrapper rethrows.
+          for step,typ in list(dict.fromkeys(re.findall(r"(?:DEEP_RUNPY_FAILED|FINAL_TAIL_STEP_FAILED|STRATEGY_PARITY_STEP_FAILED) (?:kind=[A-Za-z-]+ )?name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+)",context)))[:12]:
+              if step in known:
+                  print("DEEP_FAILED_SCRIPT="+step)
+                  print("DEEP_FAILED_KIND="+(typ if typ in {"SystemExit","AssertionError","SyntaxError","IndentationError","FileNotFoundError","NameError","ValueError","TypeError","RuntimeError","KeyError"} else "OTHER"))
+          for step,typ,lineno in list(dict.fromkeys(re.findall(r"DEEP_STATIC_FAILURE name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+) line=(\d+)",context)))[:12]:
+              if step in known and 1 <= int(lineno) <= 100000:
+                  print("DEEP_STATIC_SCRIPT="+step+" LINE="+str(int(lineno)))
           # Exact canonical dispatch: only existing CI filenames and fixed exception names.
           for step,typ in re.findall(r"CANONICAL_STEP_FAILED kind=(?:patch|verify|tail) name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+)",context):
               if step in known:

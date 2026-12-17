@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 03d42419f3508a6e69a47f600891577e32ddf6c2
+      SOURCE_SHA: 937ab00d43794fc8ef53fbb3e92a56ef3455f9ca
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 03d42419f3508a6e69a47f600891577e32ddf6c2
+          ref: 937ab00d43794fc8ef53fbb3e92a56ef3455f9ca
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,9 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/patch_final_profitability_local_brain_v3.py)" = "e2e2012758906bb27f6be4601b5a9b53accabc16"
           test "$(git hash-object ci/verify_final_single_brain_parity_v1.py)" = "1ddf879d42c45e6896e6e0648238473c0a07cb58"
           test "$(git hash-object ci/verify_local_general_ai_v2.py)" = "7d47f2160012e031d793f7a90c53c70642499fa7"
-          test "$(git hash-object ci/patch_final_single_brain_parity_v2.py)" = "f393cf827577f98b4eaa15ea01684b92e817816b"
+          test "$(git hash-object ci/patch_final_single_brain_parity_v2.py)" = "22ea38299859604d39358dd7001ccdd6ec290e59"
           test "$(git hash-object ci/verify_shared_council_parity_v1.py)" = "25a48978801c96cf5f76a4fd06291709dbf207b3"
           test "$(git hash-object ci/patch_shared_council_parity_v1.py)" = "0160aae5a0fea96eb1b34efbf56405e4d4379ccb"
           test "$(git hash-object ci/patch_final_sim_loss_review_reset_guard_v1.py)" = "22559579ae972c28fc2208847caa193c11c90b0e"

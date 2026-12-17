@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 937ab00d43794fc8ef53fbb3e92a56ef3455f9ca
+      SOURCE_SHA: 9373acdfb104f70a61b26c7a9f1633c0fdfe2bec
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 937ab00d43794fc8ef53fbb3e92a56ef3455f9ca
+          ref: 9373acdfb104f70a61b26c7a9f1633c0fdfe2bec
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -315,7 +315,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 5de6b20fcb6ed9fd0177e20e966f342431432801
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "0e5ac5ec148bb5262f0af5d1199518b0050bc1ca"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicy.kt)" = dcee38e22d20fbfa8e94b8492620c8752aa968a5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPersistenceTest.kt)" = a1f94b55cb4306306afd62468d626a4489c14bc7
@@ -436,6 +436,12 @@ jobs:
               ("SOURCE_MANUAL_LINKED_VERIFY",r"FINAL MANUAL GATE[^\n]*ci/verify_[a-z0-9_]+\.py",),
               ("SOURCE_SIM_RESET_GUARD",r"FINAL_SIM_LOSS_REVIEW_RESET_GUARD_V1",),
               ("SOURCE_SCOPED_COUNCIL",r"COUNCIL PARITY:",),
+              ("NESTED_DRY_RUN",r"DRY_RUN_EXACT_FAILURE|DRY RUN MATERIALIZATION FAILED",),
+              ("NESTED_SIM_DUPLICATE",r"FINAL PROFIT/LOCAL AI (duplicate shared SIM|ambiguous duplicate inline SIM)|inline SIM executive",),
+              ("NESTED_SIM_BINDING",r"FINAL PROFIT/LOCAL AI shared SIM executive binding missing",),
+              ("NESTED_PROFIT_INVARIANT",r"FINAL PROFIT/LOCAL AI Paper invariant missing|FINAL PROFIT/LOCAL AI.*(?:missing|ambiguous)",),
+              ("NESTED_SINGLE_BRAIN",r"SINGLE BRAIN FINAL|SINGLE BRAIN.*(?:missing|ambiguous|duplicate)",),
+              ("NESTED_VERIFY_PROFIT",r"(?:verify_final_profitability_local_brain|FINAL PROFITABILITY LOCAL BRAIN)",),
               ("SOURCE_SINGLE_BRAIN",r"SINGLE BRAIN PARITY:|SINGLE BRAIN PARITY V2:|SINGLE BRAIN FINAL |LOCAL GENERAL AI V2 (missing|family|promoted|systematic|legacy)",),
               ("SINGLE_POLICY",r"SINGLE BRAIN FINAL (policy missing)",),
               ("SINGLE_SIM",r"SINGLE BRAIN FINAL (SIM (missing|still carries|reintroduced|canonical proposal))",),

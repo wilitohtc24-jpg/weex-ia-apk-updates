@@ -1,0 +1,74 @@
+name: WEEX isolated Auction Scalpin JVM tests
+on:
+  push:
+    branches: [qa/weex-auction-scalp-jvm-20261217]
+    paths: ['.github/workflows/weex-auction-scalp-jvm-20261217.yml']
+permissions:
+  contents: read
+jobs:
+  isolated-auction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact private feature branch (read only)
+        uses: actions/checkout@v4
+        with:
+          repository: wilitohtc24-jpg/weex-auto-trader-android
+          ref: 9a0446a46c28828ac1b63eb50dc3ba435d22b4ce
+          token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile and run only the two new auction classes and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "9a0446a46c28828ac1b63eb50dc3ba435d22b4ce"
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src/main/kotlin" "$tmp/src/test/kotlin"
+          for n in AuctionScalpPolicy AuctionRecentTradesDecoder; do
+            cp "app/src/main/java/com/wilito/weexautotrader/$n.kt" "$tmp/src/main/kotlin/"
+            cp "app/src/test/java/com/wilito/weexautotrader/${n}Test.kt" "$tmp/src/test/kotlin/"
+          done
+          cat > "$tmp/pom.xml" <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0">
+            <modelVersion>4.0.0</modelVersion><groupId>local.weex</groupId><artifactId>auction-tests</artifactId><version>1</version>
+            <properties><kotlin.version>2.3.20</kotlin.version><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+            <dependencies>
+              <dependency><groupId>org.jetbrains.kotlin</groupId><artifactId>kotlin-stdlib</artifactId><version>${kotlin.version}</version></dependency>
+              <dependency><groupId>org.json</groupId><artifactId>json</artifactId><version>20240303</version></dependency>
+              <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+            </dependencies>
+            <build><sourceDirectory>src/main/kotlin</sourceDirectory><testSourceDirectory>src/test/kotlin</testSourceDirectory>
+              <plugins><plugin><groupId>org.jetbrains.kotlin</groupId><artifactId>kotlin-maven-plugin</artifactId><version>${kotlin.version}</version>
+                <executions><execution><id>compile</id><phase>compile</phase><goals><goal>compile</goal></goals></execution>
+                <execution><id>test-compile</id><phase>test-compile</phase><goals><goal>test-compile</goal></goals></execution></executions>
+                <configuration><jvmTarget>17</jvmTarget></configuration>
+              </plugin><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version></plugin></plugins>
+            </build>
+          </project>
+          EOF
+          if ! mvn -B -q -f "$tmp/pom.xml" test >"$tmp/maven.log" 2>&1; then
+            echo AUCTION_ISOLATED_JVM_FAILED
+            python3 - "$tmp/maven.log" <<'PY'
+          import re,sys,pathlib
+          data=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          for filename,line,column in sorted(set(re.findall(r"(Auction(?:ScalpPolicy|RecentTradesDecoder)(?:Test)?[.]kt):?\s*\((\d+),\s*(\d+)\)",data))):
+              print("KOTLIN_FAILURE_FILE="+filename+" LINE="+line+" COLUMN="+column)
+          print("DEPENDENCY_FAILURE="+str(int("Could not resolve" in data or "Could not transfer" in data)))
+          print("TEST_FAILURE="+str(int("There are test failures" in data)))
+          PY
+            exit 1
+          fi
+          python3 - "$tmp/target/surefire-reports" <<'PY'
+          import pathlib,sys,xml.etree.ElementTree as ET
+          roots=[ET.parse(p).getroot() for p in pathlib.Path(sys.argv[1]).glob("TEST-*.xml")]
+          assert len(roots)==2
+          total=sum(int(r.attrib["tests"]) for r in roots)
+          assert total==6 and all(int(r.attrib["failures"])+int(r.attrib["errors"])+int(r.attrib["skipped"])==0 for r in roots)
+          print("AUCTION_JVM_TESTS_PASSED="+str(total))
+          print("NO_APK_NO_OTA_NO_ORDERS")
+          PY

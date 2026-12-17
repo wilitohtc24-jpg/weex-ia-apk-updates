@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 70a9f1b86dcec6962fda6b0f8e8c6e1d74a33eb9
+      SOURCE_SHA: c702d702f08620de8edbb5427d10c3ba8148d856
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 70a9f1b86dcec6962fda6b0f8e8c6e1d74a33eb9
+          ref: c702d702f08620de8edbb5427d10c3ba8148d856
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -57,7 +57,7 @@ jobs:
           test "$(git hash-object ci/verify_real_multifamily_authority_v1.py)" = "ab210646a7670dedfc186821233b4e8c4b40a542"
           test "$(git hash-object ci/patch_real_anticipatory_entry_parity_v1.py)" = "28fba5552b6a37ad042a37c591aeac46f6a31908"
           test "$(git hash-object ci/verify_real_anticipatory_entry_parity_v1.py)" = "550badb50a12838dd5410f442b585bf35192e0be"
-          test "$(git hash-object ci/verify_wait_rotation_confidence_truth_v1.py)" = ed17bfb37f8b7684a97cc85851f99f8c9ca6b389
+          test "$(git hash-object ci/verify_wait_rotation_confidence_truth_v1.py)" = "c986f0cb69a4ba5175c49cd0f3a42c77009f788e"
           test "$(git hash-object ci/patch_home_scanner_progress_v1.py)" = 00297863ed9793a6a1fc15f45a50dbcf969d437e
           test "$(git hash-object ci/verify_home_scanner_progress_v1.py)" = 071e3312756fa2a25991c17cd81c41ec26bed9dd
           test "$(git hash-object ci/verify_real_adaptive_profit_binding_v2.py)" = d7c6410d51cf8841e24339abc4fe9cd81ffec314
@@ -411,6 +411,8 @@ jobs:
           data=Path(sys.argv[1]).read_text(errors="replace")
           # Classify the failing source guard without emitting private paths or source.
           context="\n".join(line for line in data.splitlines() if line.startswith("PRESIGN_FAILURE_CONTEXT "))
+          for scope,flags in sorted(set(re.findall(r"ROTATION_GATE_PROBE=(REAL|SIM):([01]{5})",context))):
+              print("ROTATION_GATE_PROBE="+scope+":"+flags)
           # Only bounded line numbers and names of existing CI scripts.
           # No source excerpts, assertion arguments, request bodies or secrets.
           hits=re.findall(r"WEEX_RELEASE_ERRTRAP line=(\d+) rc=(\d+)",data)

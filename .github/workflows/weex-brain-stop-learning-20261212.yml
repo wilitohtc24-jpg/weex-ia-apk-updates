@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: ae080f5ba2224caf5cc2fc3ac5c38e28dce4df67
+      SOURCE_SHA: 6e2d0e21900e609a8d7502920637dcb4a1b67d5c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: ae080f5ba2224caf5cc2fc3ac5c38e28dce4df67
+          ref: 6e2d0e21900e609a8d7502920637dcb4a1b67d5c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_wait_rotation_confidence_truth_v1.py)" = ed17bfb37f8b7684a97cc85851f99f8c9ca6b389
           test "$(git hash-object ci/patch_home_scanner_progress_v1.py)" = 00297863ed9793a6a1fc15f45a50dbcf969d437e
           test "$(git hash-object ci/verify_home_scanner_progress_v1.py)" = 071e3312756fa2a25991c17cd81c41ec26bed9dd
           test "$(git hash-object ci/verify_real_adaptive_profit_binding_v2.py)" = d7c6410d51cf8841e24339abc4fe9cd81ffec314
@@ -404,6 +405,7 @@ jobs:
               ("SOURCE_RESEARCH_GUARD",r"research|swarm|collective",),
               ("SOURCE_ANCHOR_MISSING",r"anchor|MISSING_ANCHOR|not found",),
               ("SOURCE_ASSERTION",r"AssertionError",),
+              ("SOURCE_WAIT_ROTATION",r"WAIT/ROTATION TRUTH",),
               ("SOURCE_HOME_SCANNER_PROGRESS",r"HOME SCANNER PROGRESS",),
               ("SOURCE_ADAPTIVE_TP_BINDING",r"REAL ADAPTIVE PROFIT BINDING V2|adaptive TP exact-binding",),
               ("SOURCE_RECOVERY_SCOPED_SIGNAL",r"RECOVERY PAPER SCOPED SIGNAL",),

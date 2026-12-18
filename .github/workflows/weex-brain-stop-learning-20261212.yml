@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 18734fde740e6bdd1b95f45687e39268087c6465
+      SOURCE_SHA: 0aa60340cc0aac3ff03c3c74e7e4ba023674c8c4
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 18734fde740e6bdd1b95f45687e39268087c6465
+          ref: 0aa60340cc0aac3ff03c3c74e7e4ba023674c8c4
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -379,7 +379,8 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 282f35e73b480b5f1773dcdb5c48d35d0197adce
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 31e1eeee93a9ffd5f0278adca87ffe3aa7d5b722
+          test "$(git hash-object ci/verify_sim_no_candidate_bounded_maintenance_v1.py)" = 382ada3a6a1569cb5f2fbd0680b5dd1a64d25acc
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicy.kt)" = dcee38e22d20fbfa8e94b8492620c8752aa968a5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPersistenceTest.kt)" = a1f94b55cb4306306afd62468d626a4489c14bc7
@@ -495,6 +496,8 @@ jobs:
           for line,rc in hits[:4]:
               print("SOURCE_ERRTRAP_LINE="+str(int(line))+" RC="+str(int(rc)))
           known={p.name for p in Path("ci").glob("*.py")}
+          if "BATCH_DIAG_FROZEN_SOURCE_CHANGED" in context:
+              print("BATCH_DIAG_FROZEN_SOURCE_CHANGED")
           for name,rc,line in re.findall(r"BATCH_DIAG_SCRIPT=([A-Za-z0-9_]+\.py) RC=([012]) LINE=(\d+)",context):
               if name in known and 0<=int(line)<=100000:
                   print("BATCH_DIAG_SCRIPT="+name+" RC="+rc+" LINE="+line)

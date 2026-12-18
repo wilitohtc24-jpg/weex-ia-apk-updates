@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: b0627b450461b70bab04c94c254572680a8e69ff
+      SOURCE_SHA: 76e116014b71fe405b3ecfd70fba3b440185fa14
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: b0627b450461b70bab04c94c254572680a8e69ff
+          ref: 76e116014b71fe405b3ecfd70fba3b440185fa14
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_real_manual_pause_v1.py)" = e51e2135beaa4d591c053e6373e1e166e751f0dc
           test "$(git hash-object ci/signed_pnl_header_source_proof_v1.py)" = bb311fc21fc1f093ca40c86b4a3744053a983309
           test "$(git hash-object ci/patch_final_real_sim_balance_ui_isolation_v1.py)" = 9fc17c645cf6419bc7ab73245beaf2b9fd39b95e
           test "$(git hash-object ci/verify_real_sim_balance_ui_isolation_v1.py)" = 54e021c60ca5a13c5343f5743debb3acf100270c

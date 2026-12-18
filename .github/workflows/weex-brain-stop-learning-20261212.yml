@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: ae95ed9e6d74cb08ab2918f0790b46df90671c5b
+      SOURCE_SHA: f8cbee5d9b5cead189a3c1ffff20bac8bc44b828
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: ae95ed9e6d74cb08ab2918f0790b46df90671c5b
+          ref: f8cbee5d9b5cead189a3c1ffff20bac8bc44b828
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -36,6 +36,7 @@ jobs:
           test "$(git hash-object ci/verify_pending_entry_full_contract_v1.py)" = "a05420fa37162ce24d2ebc50133ea3dd3b649c32"
           test "$(git hash-object ci/patch_pending_effective_timing_v1.py)" = "bf8c37d976ebd7257a97d56bcef792606e8b67e3"
           test "$(git hash-object ci/modern_sim_pending_single_store_04uzl1_v1.py)" = "aeb3db86da0fb57de111979a3fd7fb4917e60071"
+          test "$(git hash-object ci/modern_sim_no_candidate_04uzl3_v1.py)" = "8eeffafaafcb2ea588b1b493f49b01389f741c12"
           test "$(git hash-object ci/patch_pending_entry_iterative_reachability_v1.py)" = "f362d2d04e740a5288b4729e097755395576e8da"
           test "$(git hash-object ci/patch_shared_open_stop_risk_mark_to_stop_parity_v2.py)" = "a28790995df5037a4067a176f528bc8dcf84c592"
           test "$(git hash-object ci/patch_modern_ui_refresh_v1.py)" = "151a059aefb71e9987d33f3d832fbb2e0a76a545"

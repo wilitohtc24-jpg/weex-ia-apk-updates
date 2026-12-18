@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 885d90b6289361768ca4886f08df6398b5dd484a
+      SOURCE_SHA: a6781307d7c5589cb422b7453c7c378e03e6b8a5
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 885d90b6289361768ca4886f08df6398b5dd484a
+          ref: a6781307d7c5589cb422b7453c7c378e03e6b8a5
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -30,7 +30,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git hash-object ci/test_trader_first_lot_stage_v1.py)" = ab3f182d7a3f7af9579a64d6f762c47ca52ab058
           test "$(git hash-object ci/verify_real_manual_pause_v1.py)" = e51e2135beaa4d591c053e6373e1e166e751f0dc
-          test "$(git hash-object ci/signed_pnl_header_source_proof_v1.py)" = a79b512dba456c23dedb36a088158a96ccb88d59
+          test "$(git hash-object ci/signed_pnl_header_source_proof_v1.py)" = 8366e0ff89298f854ca9a4b41a5ba51ae30969fc
           test "$(git hash-object ci/patch_final_real_sim_balance_ui_isolation_v1.py)" = fc881724ad255aa89e28634eabc0b57eba303f02
           test "$(git hash-object ci/verify_real_sim_balance_ui_isolation_v1.py)" = 54e021c60ca5a13c5343f5743debb3acf100270c
           test "$(git hash-object ci/verify_owner_real_one_slot_signed_pnl_ui_v1.py)" = ab4e7b473df26b2ad492320992d9ebe22d41835a
@@ -467,6 +467,8 @@ jobs:
                   print("ROTATION_FORBID_PROBE="+scope+":"+flags)
           for group,flags in sorted(set(re.findall(r"WAIT/ROTATION REQUIRE GROUP (0[1-9]|1[0-6]) FLAG=([01]{1,32})",context))):
               print("ROTATION_REQUIRE_PROBE="+group+":"+flags)
+          for flags in sorted(set(re.findall(r"SIGNED_PNL_EXPRESSION_PROBE=([01]{8})",data))):
+              print("SIGNED_PNL_EXPRESSION_PROBE="+flags)
           for flags in sorted(set(re.findall(r"SIGNED_PNL_HEADER_PROBE=([01]{14})",data))):
               print("SIGNED_PNL_HEADER_PROBE="+flags)
           # Only bounded line numbers and names of existing CI scripts.

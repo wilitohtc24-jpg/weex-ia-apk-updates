@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 8f0eb296f350cb99cf79a26c2d3a4ec6f5b8a248
+      SOURCE_SHA: a59164f47e07b08ab316d71de9cf5819a17c7ddb
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 8f0eb296f350cb99cf79a26c2d3a4ec6f5b8a248
+          ref: a59164f47e07b08ab316d71de9cf5819a17c7ddb
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -379,7 +379,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 980838a7e09974b3c6e53f2a0745d01938f0b75a
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 7de24d655ca651aa4d56a66dc5ed88a092681e0f
           test "$(git hash-object ci/verify_real_balance_shadow_display_v1.py)" = 1a2967860c22a674d1c34514463d4492cae87212
           test "$(git hash-object ci/verify_sim_no_candidate_bounded_maintenance_v1.py)" = 382ada3a6a1569cb5f2fbd0680b5dd1a64d25acc
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
@@ -434,27 +434,14 @@ jobs:
           export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
           log="$RUNNER_TEMP/weex-private-qa.log"
           trap 'rm -f "$log"' EXIT
-          # Repeat the exact canonical gate only on a verified transient dependency 429.
-          # No public cache/artifact export, no version change, no test bypass.
-          for attempt in 1 2; do
-            set +e
-            python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
-            rc=$?
-            set -e
-            if [ "$rc" -eq 0 ]; then break; fi
-            if [ "$attempt" -eq 1 ] &&
-               grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" &&
-               grep -qE 'Could not resolve all|Could not download|Could not GET' "$log" &&
-               grep -qiE '(status code|HTTP(/[0-9.]+)?|response code)[: ]+429' "$log" &&
-               grep -qF 'WEEX_AUDIT_KOTLIN_ERROR_COUNT=0' "$log" &&
-               grep -qF 'WEEX_AUDIT_JUNIT_FAILED_TESTS_COUNT=0' "$log"; then
-              echo "DEPENDENCY_HTTP_429_RETRY_EXACT_SOURCE_ONCE"
-              sleep 90
-              test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-              continue
-            fi
-            break
-          done
+          # The source runner retries only dependency 429 inside the frozen sandbox.
+          set +e
+          python3 ci/preflight_full_presigning_source_v1.py >"$log" 2>&1
+          rc=$?
+          set -e
+          grep -qF 'WEEX_PRESIGN_ALL_STATIC_GATES_PASSED_BEFORE_ANDROID' "$log" && echo "ALL_STATIC_GATES_PASSED_BEFORE_ANDROID" || true
+          grep -qF 'WEEX_AUDIT_DEPENDENCY_429_RETRY=1' "$log" && echo "ANDROID_DEPENDENCY_429_RETRY_1" || true
+          grep -qF 'WEEX_AUDIT_DEPENDENCY_429_RETRY=2' "$log" && echo "ANDROID_DEPENDENCY_429_RETRY_2" || true
           if [ "$rc" -ne 0 ]; then
             echo "WEEX_PRIVATE_CANONICAL_QA_FAILED"
             grep -qF 'WEEX_AUDIT_JUNIT_BUILD_FAILED' "$log" && echo "ANDROID_JUNIT_STAGE_FAILED" || true

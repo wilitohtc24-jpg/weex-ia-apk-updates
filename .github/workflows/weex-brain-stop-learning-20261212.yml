@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 36484afdbbe237444cd515069579db180cec71b0
+      SOURCE_SHA: 18734fde740e6bdd1b95f45687e39268087c6465
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 36484afdbbe237444cd515069579db180cec71b0
+          ref: 18734fde740e6bdd1b95f45687e39268087c6465
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -38,6 +38,11 @@ jobs:
           test "$(git hash-object ci/verify_sim_pending_priority_fast_sweep_v1.py)" = d2943f5bc4e5c3e3f520b1d04f54e8675ee36ec3
           test "$(git hash-object ci/verify_final_sim_pending_wait_no_fill_v1.py)" = cf49eaeec71b31fed72c37d3c63b731af3aa42d1
           test "$(git hash-object ci/verify_sim_pending_current_touch_v1.py)" = a74a23b37a21efe70f44a40338509579beecbbb9
+          test "$(git hash-object ci/real_entry_context_source_proof_v1.py)" = 9cdb49e2201df7af180db4712e797d8bd2078703
+          test "$(git hash-object ci/verify_real_no_thesis_funnel_v1.py)" = e9d26de5aba963ebaf4fb8af042ac6893be48352
+          test "$(git hash-object ci/verify_shared_entry_operational_acceptance_v1.py)" = 470d8318bd59c443634a415b923d7417f6f7c615
+          test "$(git hash-object ci/verify_real_maker_ack_vs_fill_truth_v1.py)" = f1ec25cfe4dd18b02cec9f28eefc1b1728453b4d
+          test "$(git hash-object ci/verify_real_single_fresh_position_quote_v1.py)" = 8f59424d383ed0c93c47d0431158c5a04570f9b2
           test "$(git hash-object ci/verify_sim_universe_first_lot_cause_v1.py)" = 689296999932201b8f509ddb1eb1226d8e43d330
           test "$(git hash-object ci/verify_sim_sweep_round_truth_v1.py)" = 70efeeb43ba08e558accff85ca1220d15596a2e8
           test "$(git hash-object ci/verify_real_to_sim_handoff_v1.py)" = 314f32e30a4809d0a81d092028144e9f14196362
@@ -374,7 +379,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = "0e3332087392f5a1c611353def3831b871096701"
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 282f35e73b480b5f1773dcdb5c48d35d0197adce
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicy.kt)" = dcee38e22d20fbfa8e94b8492620c8752aa968a5
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPersistenceTest.kt)" = a1f94b55cb4306306afd62468d626a4489c14bc7
@@ -490,6 +495,9 @@ jobs:
           for line,rc in hits[:4]:
               print("SOURCE_ERRTRAP_LINE="+str(int(line))+" RC="+str(int(rc)))
           known={p.name for p in Path("ci").glob("*.py")}
+          for name,rc,line in re.findall(r"BATCH_DIAG_SCRIPT=([A-Za-z0-9_]+\.py) RC=([012]) LINE=(\d+)",context):
+              if name in known and 0<=int(line)<=100000:
+                  print("BATCH_DIAG_SCRIPT="+name+" RC="+rc+" LINE="+line)
           names=re.findall(r'\b(?:test|verify|patch|apply)_[A-Za-z0-9_]+\.py\b',context)
           for name in list(dict.fromkeys(n for n in names if n in known))[:8]:
               print("SOURCE_GUARD_SCRIPT="+name)

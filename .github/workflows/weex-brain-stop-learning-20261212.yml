@@ -574,7 +574,7 @@ jobs:
               m=re.search(pattern,data)
               if m: print(name+"="+str(min(int(m.group(1)),10000)))
           # All compiler diagnostics, only enum + digest + bounded coordinates, no raw text.
-          coord_pattern=r"^WEEX_AUDIT_KOTLIN_COORD FILE=(\\d{1,2}) HASH=([a-f0-9]{12}) LINE=(\\d{1,6}) COL=(\\d{1,5}) KIND=(\\d{1,2}) RAW=(\\d{1,6})$"
+          coord_pattern=r"^WEEX_AUDIT_KOTLIN_COORD FILE=(\d{1,2}) HASH=([a-f0-9]{12}) LINE=(\d{1,6}) COL=(\d{1,5}) KIND=(\d{1,2}) RAW=(\d{1,6})$"
           for coord in list(dict.fromkeys(re.findall(coord_pattern,data,re.M)))[:40]:
               file_id,digest,line,col,kind,raw=coord
               if int(file_id)<=14 and 1<=int(line)<=100000 and 1<=int(col)<=10000 and int(kind)<=28 and int(raw)<=100000:

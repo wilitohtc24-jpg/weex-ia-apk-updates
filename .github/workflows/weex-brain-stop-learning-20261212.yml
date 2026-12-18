@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1cb71ed0779031bb982a7382ab08aaed65835700
+      SOURCE_SHA: 993c62b0105f6e82d03aa117a807853941c4324b
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1cb71ed0779031bb982a7382ab08aaed65835700
+          ref: 993c62b0105f6e82d03aa117a807853941c4324b
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -28,6 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/verify_sim_sweep_round_truth_v1.py)" = 70efeeb43ba08e558accff85ca1220d15596a2e8
+          test "$(git hash-object ci/verify_real_to_sim_handoff_v1.py)" = 314f32e30a4809d0a81d092028144e9f14196362
           test "$(git hash-object ci/test_trader_first_lot_stage_v1.py)" = ab3f182d7a3f7af9579a64d6f762c47ca52ab058
           test "$(git hash-object ci/verify_real_manual_pause_v1.py)" = e51e2135beaa4d591c053e6373e1e166e751f0dc
           test "$(git hash-object ci/signed_pnl_header_source_proof_v1.py)" = 94e21dbede46058bf0f9bbedf453974f7a19df5e
@@ -243,7 +245,7 @@ jobs:
           test "$(git hash-object ci/verify_final_mobile_first_convergence_v1.py)" = 60ec57c636f33afbbc6d2bfb5dc814f8dfcebfc3
           test "$(git hash-object ci/verify_remote_ai_full_context_v1.py)" = d7cfcd75200551424159388df1bff487bafa6e2b
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = 7eb6b22db08c50f1abed73f4ad0e87c7f672525e
-          test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = be40dc9d0098dba7acb3bdb9763690cd28f96232
+          test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = cc3b077d48aa6bf2d6f2d54c43ce2b7544a0ac9e
           test "$(git hash-object ci/test_crypto_verified_parallel_discovery_v1.py)" = 5ea4cb909b174f2d53ccfdfdff42411a4f75f01c
           test "$(git hash-object ci/verify_low_memory_no_capability_loss_v1.py)" = 493e49ecd85eb33291d5d1537156257aa4fe3740
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MarketScanner.kt)" = fec82d8528ebb9660e960c8890d773baaa1ed0fe

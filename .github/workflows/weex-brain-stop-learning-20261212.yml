@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 17205b465c9b3b8077e5b52875a623f9fa3185df
+      SOURCE_SHA: db762366f36752027117eec7a7ceadc0d2025e7d
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 17205b465c9b3b8077e5b52875a623f9fa3185df
+          ref: db762366f36752027117eec7a7ceadc0d2025e7d
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -40,6 +40,7 @@ jobs:
           test "$(git hash-object ci/verify_tradfi_mode_parity_v1.py)" = "20635abed207cfe32c6b68bf9e98800178483531"
           test "$(git hash-object ci/verify_tradfi_weex_same_key_readonly_v1.py)" = "4563364be496fc80d16eee31c13d6c4f1f2a7714"
           test "$(git hash-object ci/verify_crypto_multistrategy_paper_v1.py)" = "f81c4b888d3461e161fb61898ffb5e66e1add422"
+          test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = "b5a628f971bd77dc864d14359a26e72b81aa9262"
           test "$(git hash-object ci/patch_pending_entry_iterative_reachability_v1.py)" = "f362d2d04e740a5288b4729e097755395576e8da"
           test "$(git hash-object ci/patch_shared_open_stop_risk_mark_to_stop_parity_v2.py)" = "a28790995df5037a4067a176f528bc8dcf84c592"
           test "$(git hash-object ci/patch_modern_ui_refresh_v1.py)" = "151a059aefb71e9987d33f3d832fbb2e0a76a545"

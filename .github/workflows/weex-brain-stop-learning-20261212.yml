@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 7c591321ce3a8b15b5f77e3d1d33a36a4c61bc06
+      SOURCE_SHA: 17205b465c9b3b8077e5b52875a623f9fa3185df
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 7c591321ce3a8b15b5f77e3d1d33a36a4c61bc06
+          ref: 17205b465c9b3b8077e5b52875a623f9fa3185df
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -39,6 +39,7 @@ jobs:
           test "$(git hash-object ci/modern_sim_no_candidate_04uzl3_v1.py)" = "8eeffafaafcb2ea588b1b493f49b01389f741c12"
           test "$(git hash-object ci/verify_tradfi_mode_parity_v1.py)" = "20635abed207cfe32c6b68bf9e98800178483531"
           test "$(git hash-object ci/verify_tradfi_weex_same_key_readonly_v1.py)" = "4563364be496fc80d16eee31c13d6c4f1f2a7714"
+          test "$(git hash-object ci/verify_crypto_multistrategy_paper_v1.py)" = "f81c4b888d3461e161fb61898ffb5e66e1add422"
           test "$(git hash-object ci/patch_pending_entry_iterative_reachability_v1.py)" = "f362d2d04e740a5288b4729e097755395576e8da"
           test "$(git hash-object ci/patch_shared_open_stop_risk_mark_to_stop_parity_v2.py)" = "a28790995df5037a4067a176f528bc8dcf84c592"
           test "$(git hash-object ci/patch_modern_ui_refresh_v1.py)" = "151a059aefb71e9987d33f3d832fbb2e0a76a545"
@@ -255,7 +256,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/Indicators.kt)" = d59390e58e8861a6ed7daeb548cd901a2fbe7031
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SimulationCertifiedPreferenceScopePolicy.kt)" = 7e53beda59cb54df531aaad24c322d4ba6f25095
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SimulationStrategyHandoffPolicy.kt)" = eb2f1a740de1fc6c736be70ee102d3105c446388
-          test "$(git hash-object ci/multistrategy_current_authority_source_v1.py)" = 5fd1255aecfbbf5d3866eee9ba00dcd7f97c815b
+          test "$(git hash-object ci/multistrategy_current_authority_source_v1.py)" = 0602aa6e51852e5742a91538004d8edc7f7ab610
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/MultiStrategyExecutionPolicyTest.kt)" = 2473c38866a314d10cfe8290ce1d98498e46e39e
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PaperTradingEngine.kt)" = c110456e9f5e06b0456748f95b6b6288c8a88839
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/MultiStrategyExecutionPolicy.kt)" = ed97fab1c28832fb5a2feb9e8db5c812865ed97b

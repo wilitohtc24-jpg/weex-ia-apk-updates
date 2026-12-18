@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 3a116d8b42936ba3a58c88095a51ffc5d65bcd4b
+      SOURCE_SHA: 36484afdbbe237444cd515069579db180cec71b0
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 3a116d8b42936ba3a58c88095a51ffc5d65bcd4b
+          ref: 36484afdbbe237444cd515069579db180cec71b0
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -34,6 +34,10 @@ jobs:
           test "$(git hash-object ci/verify_final_owner_entry_parity_v1.py)" = 60f310562973f64109ffaee40427e96ab04ac918
           test "$(git hash-object ci/patch_final_real_sweep_round_visible_v1.py)" = 01ec4b66473e93ac38c4f88317023143ded0164c
           test "$(git hash-object ci/verify_final_real_sweep_round_visible_v1.py)" = 8c3283d1826ecb617ee705b5fc7a90cbfe44f8e5
+          test "$(git hash-object ci/sim_pending_context_source_proof_v1.py)" = 347eeb6a07772316389d581aafe0c06cf3eb0d47
+          test "$(git hash-object ci/verify_sim_pending_priority_fast_sweep_v1.py)" = d2943f5bc4e5c3e3f520b1d04f54e8675ee36ec3
+          test "$(git hash-object ci/verify_final_sim_pending_wait_no_fill_v1.py)" = cf49eaeec71b31fed72c37d3c63b731af3aa42d1
+          test "$(git hash-object ci/verify_sim_pending_current_touch_v1.py)" = a74a23b37a21efe70f44a40338509579beecbbb9
           test "$(git hash-object ci/verify_sim_universe_first_lot_cause_v1.py)" = 689296999932201b8f509ddb1eb1226d8e43d330
           test "$(git hash-object ci/verify_sim_sweep_round_truth_v1.py)" = 70efeeb43ba08e558accff85ca1220d15596a2e8
           test "$(git hash-object ci/verify_real_to_sim_handoff_v1.py)" = 314f32e30a4809d0a81d092028144e9f14196362

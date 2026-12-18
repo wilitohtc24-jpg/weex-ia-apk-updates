@@ -10,16 +10,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 280b32d373405ee0bec8cd1e57cde258bf928c80
+      SOURCE_SHA: 561f18402e60642722be99f010b49bdab4e61e63
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
+      WEEX_AUDIT_DIAGNOSTIC_ORIGIN: "1"
     steps:
       - name: Checkout immutable private source read-only
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 280b32d373405ee0bec8cd1e57cde258bf928c80
+          ref: 561f18402e60642722be99f010b49bdab4e61e63
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -379,7 +380,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = a4d19f985da492c93a8afad7113a9641551d9937
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = fc053b5ea5746aa0d148140d7659ccb92c34f8e2
           test "$(git hash-object ci/verify_real_balance_shadow_display_v1.py)" = 1a2967860c22a674d1c34514463d4492cae87212
           test "$(git hash-object ci/verify_sim_no_candidate_bounded_maintenance_v1.py)" = 382ada3a6a1569cb5f2fbd0680b5dd1a64d25acc
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedStopLiveModePolicyTest.kt)" = 246b6355d5d1746c708c3f7c56f7841ad9f94a8a
@@ -579,6 +580,16 @@ jobs:
               file_id,digest,line,col,kind,raw=coord
               if int(file_id)<=14 and 1<=int(line)<=100000 and 1<=int(col)<=10000 and int(kind)<=28 and int(raw)<=100000:
                   print("KOTLIN_COORD FILE="+file_id+" HASH="+digest+" LINE="+line+" COL="+col+" KIND="+kind+" RAW="+raw)
+          origin_pattern=r"^WEEX_AUDIT_KOTLIN_ORIGIN HASH=([a-f0-9]{12}) LINE=(\d{1,6}) COL=(\d{1,5}) LEFT=(\d{1,6}) RIGHT=(\d{1,6}) SHAPE=([01]{14}) CODE=([A-Z][A-Z0-9_]{2,70})$"
+          for item in list(dict.fromkeys(re.findall(origin_pattern,data,re.M)))[:40]:
+              digest,line,col,left,right,shape,code=item
+              if 1<=int(line)<=100000 and 1<=int(col)<=10000 and max(int(left),int(right))<=100000:
+                  print("KOTLIN_ORIGIN HASH="+digest+" LINE="+line+" COL="+col+" LEFT="+left+" RIGHT="+right+" SHAPE="+shape+" CODE="+code)
+          template_pattern=r"^WEEX_AUDIT_KOTLIN_TEMPLATE HASH=([a-f0-9]{12}) LINE=(\d{1,6}) SCRIPT=([A-Za-z0-9_]+\.py) AT=(\d{1,6})$"
+          for item in list(dict.fromkeys(re.findall(template_pattern,data,re.M)))[:80]:
+              digest,line,script,at=item
+              if 1<=int(line)<=100000 and 1<=int(at)<=100000:
+                  print("KOTLIN_TEMPLATE HASH="+digest+" LINE="+line+" SCRIPT="+script+" AT="+at)
           # Only fixed numeric categories for the files changed in the scope fence.
           changed=("SimulationAIMarketSelector.kt","PaperTradingEngine.kt","SimulationCertifiedPreferenceScopePolicy.kt","SimulationStrategyHandoffPolicy.kt","MultiStrategyExecutionPolicyTest.kt")
           for line in data.splitlines():

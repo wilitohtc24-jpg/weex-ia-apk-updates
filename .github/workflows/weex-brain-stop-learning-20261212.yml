@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 51dd433834e39676aeef188601155aadbca42c4e
+      SOURCE_SHA: af9e741c5a6a78e56bb59ec102a1bef98e8190e4
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 51dd433834e39676aeef188601155aadbca42c4e
+          ref: af9e741c5a6a78e56bb59ec102a1bef98e8190e4
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -44,8 +44,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = c8db050f40e4f6d68da677c287d51e1b51cef505
-          test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b1775ec8e793e924df4fe1f2b4f427de18aa7e7a
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = c46f113087e415282f978e2539aa3e7cdb6d680a
+          test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = 3c1fcf5f568991279de6de315c9688ae39f0e3e0
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseVerifier.java)" = 6b72f5aea19a345e99568decaa38d43043d5a419
@@ -67,7 +67,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 8e4786ea91e89052797074a54a9b90f6fdf87f10
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = eaa19d45afed21d70fa36021686eb779c3b921ec
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -110,7 +110,7 @@ jobs:
           test "$(git hash-object ci/verify_tradfi_mode_parity_v1.py)" = "518093e65897644dcc8d2f5557bea704bfb62eed"
           test "$(git hash-object ci/verify_tradfi_weex_same_key_readonly_v1.py)" = "4563364be496fc80d16eee31c13d6c4f1f2a7714"
           test "$(git hash-object ci/verify_crypto_multistrategy_paper_v1.py)" = "f81c4b888d3461e161fb61898ffb5e66e1add422"
-          test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = "b5a628f971bd77dc864d14359a26e72b81aa9262"
+          test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = "074a731c005e1838439d852a66c76f5f74b9abfa"
           test "$(git hash-object ci/verify_real_sim_candidate_parity_v1.py)" = "91fa3fabe9c450abc2dfadc32d0e178124f47844"
           test "$(git hash-object ci/test_sim_pending_durable_semantic_v1.py)" = "a39443b75cfb84371d17e539915227d3c405b84e"
           test "$(git hash-object ci/verify_sim_pending_durable_restore_v1.py)" = "54ad7cb8d4c95b88c78c82cfffb71b7b9b8b38d7"

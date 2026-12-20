@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 2118918c2af20789dfbfc767a7978375c4f827cc
+      SOURCE_SHA: f4d1961100c035dfbc5a2e3f82fd9651f55d9196
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 2118918c2af20789dfbfc767a7978375c4f827cc
+          ref: f4d1961100c035dfbc5a2e3f82fd9651f55d9196
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -353,7 +353,9 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WideCreateProofFreshnessDiagnosticTest.kt)" = b8b241681a5d594575784d4b0b84d56d06f2c6db
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PendingWideReadbackLifecycleTest.kt)" = cbb9ef0ab3ea9167a84d1bf179f27907f804737d
           test "$(git hash-object ci/verify_wide_readback_offline_jvm_20261214.sh)" = 444d125dc282c8638567b01fb7b0bfe409406b28
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt)" = 91d15ed88a62ab953790bafa6076f4c14a3a564b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealIndependentResearchWorker.kt)" = 47ab1b9a2c8bd0017f0fca6375ff075c073fb638
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpRetracementReplay.kt)" = d73085887f9cd1762b553996e2ae90e5fd28c44c
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpRetracementReplayTest.kt)" = d3330fc6d709a164c7816992cfb4df4c12c88dbd
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpCachedBookPolicy.kt)" = c3a8f5a39f869bfafbb4abe807bd084b3fa43dbe
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpExecutionEvidenceJoin.kt)" = 15bf3ec4d144b0719b9a369c839b034eb97d008f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SharedScalpResearchObservation.kt)" = db07e87353d70ec51db44b31b4cbe169581315aa

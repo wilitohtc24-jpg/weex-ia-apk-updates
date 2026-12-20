@@ -498,6 +498,27 @@ jobs:
           for line,rc in hits[:4]:
               print("SOURCE_ERRTRAP_LINE="+str(int(line))+" RC="+str(int(rc)))
           known={p.name for p in Path("ci").glob("*.py")}
+          # Identify the exact post-materialization validator without publishing
+          # source, assertion arguments or arbitrary exception text.
+          for step,rc in list(dict.fromkeys(re.findall(r"DRY RUN ([A-Za-z0-9_]+\.py) FAILED rc=([0-9]+)",context)))[:8]:
+              if step in known:
+                  print("POST_MATERIALIZATION_FAILED="+step+" RC="+str(int(rc)))
+          for step,lineno in list(dict.fromkeys(re.findall(r'File "[^"\n]*[/\\]([A-Za-z0-9_]+\.py)", line (\d+)',context)))[:16]:
+              if step in known and 1<=int(lineno)<=100000:
+                  print("POST_MATERIALIZATION_TRACE="+step+" LINE="+str(int(lineno)))
+          for tag,pattern in (
+              ("LOSS_TEST_CURRENT",r"current 30-trade loss-review code failed"),
+              ("LOSS_TEST_FIXTURE",r"negative test fixture drift|negative invalidation anchor drift"),
+              ("LOSS_TEST_UNSAFE",r"unsafe 30-trade SIM recovery review was accepted|unsafe scoped loss-review cache omission accepted"),
+              ("LOSS_TEST_SCOPED_SIGNAL",r"paper_scoped_signal_issues|RECOVERY PAPER SCOPED SIGNAL"),
+              ("LOSS_TEST_RESET_SCOPE",r"SIM_LOSS_REVIEW_RESET_EXACT_DIAG"),
+              ("PREMIUM_REENTRY_TEST",r"PREMIUM BADGE REENTRY|PREMIUM_BADGE_REENTRY"),
+          ):
+              print(tag+"="+str(int(bool(re.search(pattern,context,re.I)))))
+          for nums in list(dict.fromkeys(re.findall(r"SIM_LOSS_REVIEW_RESET_EXACT_DIAG countReset=(\d+) countCache=(\d+) scopedCache=(\d+) pending=(\d+)",context)))[:3]:
+              if all(0<=int(n)<=10000 for n in nums):
+                  print("LOSS_RESET_COUNTS="+",".join(str(int(n)) for n in nums))
+
           if "BATCH_DIAG_FROZEN_SOURCE_CHANGED" in context:
               print("BATCH_DIAG_FROZEN_SOURCE_CHANGED")
           for name,rc,line in re.findall(r"BATCH_DIAG_SCRIPT=([A-Za-z0-9_]+\.py) RC=([012]) LINE=(\d+)",context):

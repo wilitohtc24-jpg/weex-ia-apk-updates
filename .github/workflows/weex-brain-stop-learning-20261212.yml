@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 3bc9b8846b8f390f05e4ec2af49736160eb47d25
+      SOURCE_SHA: 8a7fbc6a738c180e1adaeba7a38ce6fcbda520c7
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 3bc9b8846b8f390f05e4ec2af49736160eb47d25
+          ref: 8a7fbc6a738c180e1adaeba7a38ce6fcbda520c7
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -29,11 +29,18 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/patch_final_sim_teacher_bridge_v1.py)" = "e7b1b11e55f56beb753fb38624debd9eb591a086"
+          test "$(git hash-object backend/neon/gateway/replica-audit.sql)" = "eb0c74280f76f9e4563571b4fa2907bd064d55e0"
+          test "$(git hash-object backend/neon/gateway/replica-audit.mjs)" = "fa037a5b369b7c64badcf03133bd1627814f051e"
+          test "$(git hash-object backend/neon/gateway/replica-audit.test.mjs)" = "417f313bd49376638cd3ceaba0b30311ba214620"
+          test "$(git hash-object backend/neon/gateway/Dockerfile.railway)" = "320611a44edcef772d5528254e3929bc030a977c"
+          test "$(git hash-object backend/neon/gateway/railway-preflight.mjs)" = "9c12f1ac3ce9e6f1b88d161b165df975f65bb8a1"
+          test "$(git hash-object backend/neon/gateway/railway-preflight.test.mjs)" = "bfe6f1a4afab6daf96b4f9889498b2aed0b65823"
           test "$(git hash-object ci/patch_final_shadow_pullback_pilot_v1.py)" = "101e573df8c070159a7873686c30324970ed2c66"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealBotSignedOpeningReadOnlyCollectorTest.kt)" = "b3a5a3818614033e49391101c4ece077b9c199a8"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealLearningResearchStatusLabelTest.kt)" = ad3b67eed5660a66469efbfcb7553fce6736cce6
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = 7a3b8e3d3868a7db02630a0e453adc03f19002ed
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = e88556328aa2e0acf569d8a081c3c88e8be8a304
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
           test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = c8db050f40e4f6d68da677c287d51e1b51cef505
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b1775ec8e793e924df4fe1f2b4f427de18aa7e7a
@@ -58,7 +65,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = c734096c0e1b9ccbf27fd70270e0ec0722f0e9e2
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = de597a54c19f3c3e12dfd8e022878ba935bad7b1
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50

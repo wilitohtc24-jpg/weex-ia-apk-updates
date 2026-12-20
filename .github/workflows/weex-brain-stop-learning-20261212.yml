@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: af9e741c5a6a78e56bb59ec102a1bef98e8190e4
+      SOURCE_SHA: e8c8001d7d78b7178aaad69a193b58e24fd70e50
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: af9e741c5a6a78e56bb59ec102a1bef98e8190e4
+          ref: e8c8001d7d78b7178aaad69a193b58e24fd70e50
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -67,7 +67,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = eaa19d45afed21d70fa36021686eb779c3b921ec
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 35b2826e9e836099618c01d4de1dabcdb5250bd1
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -307,7 +307,7 @@ jobs:
           test "$(git hash-object ci/verify_reasoning_backpressure_final.py)" = b813639581e3b44310a792fd80bb4a798bb48c33
           test "$(git hash-object ci/verify_final_business_logic_lock.py)" = a096695d978311d309c6ba67d104cdd968160c87
           test "$(git hash-object ci/patch_provider_outcome_learning.py)" = 393f9c15710a5f7f1a7e7447c46bbb3bd22b45e9
-          test "$(git hash-object ci/verify_final_mobile_first_convergence_v1.py)" = 60ec57c636f33afbbc6d2bfb5dc814f8dfcebfc3
+          test "$(git hash-object ci/verify_final_mobile_first_convergence_v1.py)" = f310ab74fd8f78418969dc2a042f8419cc950a48
           test "$(git hash-object ci/verify_remote_ai_full_context_v1.py)" = d7cfcd75200551424159388df1bff487bafa6e2b
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PublicWeexUniverseConnectionStateTest.kt)" = 7eb6b22db08c50f1abed73f4ad0e87c7f672525e
           test "$(git hash-object ci/verify_public_weex_connection_truth_v1.py)" = cc3b077d48aa6bf2d6f2d54c43ce2b7544a0ac9e

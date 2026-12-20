@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: e069c5ef20777e8febc842c98eb54408399ebd2d
+      SOURCE_SHA: 5b9cda1a990fdd416c5a0314f28e9e14a7e642ef
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: e069c5ef20777e8febc842c98eb54408399ebd2d
+          ref: 5b9cda1a990fdd416c5a0314f28e9e14a7e642ef
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -29,6 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
           test "$(git hash-object ci/verify_wxdg_runtime_health.py)" = e6862b058ed89eeb7c5c91af7ee88b59b920aee7
           test "$(git hash-object ci/verify_final_approved_dollar_net_v1.py)" = 9851110a72c836920f0a55b59f7268762e20031d

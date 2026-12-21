@@ -602,6 +602,17 @@ jobs:
           for step,typ,lineno in list(dict.fromkeys(re.findall(r"DEEP_STATIC_FAILURE name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+) line=(\d+)",context)))[:12]:
               if step in known and 1 <= int(lineno) <= 100000:
                   print("DEEP_STATIC_SCRIPT="+step+" LINE="+str(int(lineno)))
+          # Fixed MTF contract diagnostics, never source, credentials or raw exception strings.
+          for tag,pattern in (
+              ("MTF_ENTRY_CONTRACT_MISSING",r"REAL_MTF_ENTRY_AUTH_FAIL: immutable original authorization/guard missing"),
+              ("MTF_ENTRY_CAPTURE_ORDER",r"REAL_MTF_ENTRY_AUTH_FAIL: snapshot not captured"),
+              ("MTF_ENTRY_TOKEN_WRITE",r"REAL_MTF_ENTRY_AUTH_FAIL: advisory can mint"),
+              ("MTF_ENTRY_LEGACY_WRITER",r"REAL_MTF_ENTRY_AUTH_FAIL: historical unsafe rewrite survives"),
+              ("MTF_ENTRY_V1_HANDOFF",r"SHARED_MTF_ENTRY_CONFIRMATION_V1[^\n]*(final ranked handoff|final handoff declaration|MTF gate is not bound)"),
+              ("MTF_ENTRY_V1_INVARIANT",r"SHARED_MTF_ENTRY_CONFIRMATION_V1[^\n]*invariant missing"),
+              ("MTF_ENTRY_MUTATION",r"REAL_MTF_ENTRY_AUTH_FAIL: mutation"),
+          ):
+              print(tag+"="+str(int(bool(re.search(pattern,context)))))
           # Exact canonical dispatch: only existing CI filenames and fixed exception names.
           for step,typ in re.findall(r"CANONICAL_STEP_FAILED kind=(?:patch|verify|tail) name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+)",context):
               if step in known:

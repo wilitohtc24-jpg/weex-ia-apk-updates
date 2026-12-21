@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 9f92eb678fd3eb9e237ea5806946f6fd3dffd7ba
+      SOURCE_SHA: dd1800f4d756bc0566eb7bc5d1fddcdb4fe1a56c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 9f92eb678fd3eb9e237ea5806946f6fd3dffd7ba
+          ref: dd1800f4d756bc0566eb7bc5d1fddcdb4fe1a56c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -29,6 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TerminalQPreference.java)" = 3201e4557fe79410097ed2ccc2765663eb9cc5d8
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisorTest.kt)" = 0b55bd4b37c774317fd7635f4130ae7ba805ae83
           test "$(git hash-object ci/mtf_real_authority_contract_v1.py)" = 5c1b59af584fb4b74a4b768dfe06bde3c601df8b
           test "$(git hash-object ci/patch_shared_mtf_entry_confirmation_v1.py)" = 658f1175a12c13ee65aa4f2c9bed96b40a57ea42
           test "$(git hash-object ci/patch_shared_mtf_topn_antiwait_v2.py)" = 9d55f7938d133f4ac3904f5b59445c35a96de299
@@ -84,7 +86,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = aabcc26286ab5f2a16d736893e15709402da4c67
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 266848624091d31e11b40d16aa4f24a210da90fe
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -276,8 +278,8 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/TraderService.kt)" = 2afd04722c8a1e9ec09401f9ca68a0ac567c3c0d
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedEvidenceAssemblerTest.kt)" = bfaf36c8eaa9d93dc68192d040ac2717d3465cfa
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedNetCostStudyPolicy.kt)" = 7c6ed275d734d7c66f91f2f8c1ebe6dac9a7de06
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = 3503191470949f5808d31fdf1ed7ddf1ff1f6c5f
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = f3bb1e6fd6674af6af4f80c91c784b460c3e201b
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealLearningAdviceBackground.kt)" = d86121af1a9416b2a75d787898c739cc47d4cbd3
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedExperienceAdvisor.kt)" = 73bef944345628e508c11bcc925afaf403b99d6e
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealAppliedLearningLedgerCoordinator.kt)" = 22a038fa70777569a7d9dd7cf76653234388fdd0
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAppliedLearningLedgerCoordinatorTest.kt)" = c8a0a7f940976f6306eef5f0b19e2730f01581fb
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/SecureCredentials.kt)" = 9b791e0feb14f28bafcfffabce4e6174fdc6c50e

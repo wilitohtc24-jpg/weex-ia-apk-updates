@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 48eee335e8f840586cacff7ad81380122de60a0e
+      SOURCE_SHA: bc5489f5731b48fe3dc869144dba6f5602259658
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 48eee335e8f840586cacff7ad81380122de60a0e
+          ref: bc5489f5731b48fe3dc869144dba6f5602259658
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -29,6 +29,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object ci/mtf_real_authority_contract_v1.py)" = f043409f01d45e215da89debeef461a53035f4dc
+          test "$(git hash-object ci/patch_shared_mtf_entry_confirmation_v1.py)" = 94b5b0226083445ed6a83b0c1d973f1756586ef3
+          test "$(git hash-object ci/patch_shared_mtf_topn_antiwait_v2.py)" = 9d55f7938d133f4ac3904f5b59445c35a96de299
+          test "$(git hash-object ci/verify_shared_mtf_entry_confirmation_v1.py)" = 0e2e5d74bbd5a89830920dfbe234576e215e738f
+          test "$(git hash-object ci/verify_shared_mtf_topn_antiwait_v2.py)" = f007c30c122a46aabf1492c4991921f65d655d82
 
 
 
@@ -79,7 +84,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = f9ecf59adacd726cdb8ccacb9861fd79ad6c809c
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 800dc050a0f35c312ed0502b2fa2de038e13578b
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -122,7 +127,7 @@ jobs:
           test "$(git hash-object ci/verify_tradfi_mode_parity_v1.py)" = "518093e65897644dcc8d2f5557bea704bfb62eed"
           test "$(git hash-object ci/verify_tradfi_weex_same_key_readonly_v1.py)" = "4563364be496fc80d16eee31c13d6c4f1f2a7714"
           test "$(git hash-object ci/verify_crypto_multistrategy_paper_v1.py)" = "f81c4b888d3461e161fb61898ffb5e66e1add422"
-          test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = "240e1a9d4ffbe18b2845ed86be7a2d4ccd42c855"
+          test "$(git hash-object ci/verify_real_selected_timeframe_handoff_v1.py)" = "c89fb8cbe13e6805d7d8f581c230468557fbbd60"
           test "$(git hash-object ci/verify_real_sim_candidate_parity_v1.py)" = "91fa3fabe9c450abc2dfadc32d0e178124f47844"
           test "$(git hash-object ci/test_sim_pending_durable_semantic_v1.py)" = "a39443b75cfb84371d17e539915227d3c405b84e"
           test "$(git hash-object ci/verify_sim_pending_durable_restore_v1.py)" = "54ad7cb8d4c95b88c78c82cfffb71b7b9b8b38d7"

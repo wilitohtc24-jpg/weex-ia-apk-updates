@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 6186cafb3c62aa9913fe7a8022da37e9b99228e7
+      SOURCE_SHA: 616d84d8888b5c2b4b783cb288f4c6fe2b4a1d60
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 6186cafb3c62aa9913fe7a8022da37e9b99228e7
+          ref: 616d84d8888b5c2b4b783cb288f4c6fe2b4a1d60
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -29,8 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object ci/mtf_real_authority_contract_v1.py)" = e7fe38d4f8975d87488955551f04c31fa53c3485
-          test "$(git hash-object ci/patch_shared_mtf_entry_confirmation_v1.py)" = 9502691a2e23f2d64935b0c633e1bf523b2d8bb4
+          test "$(git hash-object ci/mtf_real_authority_contract_v1.py)" = 74b568a7ec30556eb9e1a2dc2b9053caf1d87138
+          test "$(git hash-object ci/patch_shared_mtf_entry_confirmation_v1.py)" = 658f1175a12c13ee65aa4f2c9bed96b40a57ea42
           test "$(git hash-object ci/patch_shared_mtf_topn_antiwait_v2.py)" = 9d55f7938d133f4ac3904f5b59445c35a96de299
           test "$(git hash-object ci/verify_shared_mtf_entry_confirmation_v1.py)" = 0e2e5d74bbd5a89830920dfbe234576e215e738f
           test "$(git hash-object ci/verify_shared_mtf_topn_antiwait_v2.py)" = f007c30c122a46aabf1492c4991921f65d655d82
@@ -84,7 +84,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 800dc050a0f35c312ed0502b2fa2de038e13578b
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 57d24b2b28ac322083e39e6e50c6e31b00c40e5c
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -616,6 +616,8 @@ jobs:
           print("MTF_ENTRY_PREEXISTING_LEGACY_UNEXPECTED="+str(int("REAL_MTF_ENTRY_AUTH_FAIL: existing V1 legacy writer not exact" in context)))
           for counts in sorted(set(re.findall(r"REAL_MTF_ENTRY_AUTH_FAIL: immutable original authorization/guard missing COUNTS=([0-9]:[0-9])",context))):
               print("MTF_ENTRY_CONTRACT_COUNTS="+counts)
+          for bits,prefix in sorted(set(re.findall(r"MTF_ENTRY_AUTH_FAIL: immutable original authorization/guard missing COUNTS=[0-9]:[0-9] BITS=([01]{1,32}) PREFIX=([0-9]{1,4})",context))):
+              print("MTF_ENTRY_LINE_BITS="+bits+" PREFIX="+prefix)
           # Exact canonical dispatch: only existing CI filenames and fixed exception names.
           for step,typ in re.findall(r"CANONICAL_STEP_FAILED kind=(?:patch|verify|tail) name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+)",context):
               if step in known:

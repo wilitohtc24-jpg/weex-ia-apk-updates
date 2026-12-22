@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 0593d3131d63560c432cb216544261a5caafe972
+      SOURCE_SHA: 3e804f188c7d779a5601511fc5f8c9e3477681c7
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 0593d3131d63560c432cb216544261a5caafe972
+          ref: 3e804f188c7d779a5601511fc5f8c9e3477681c7
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -86,7 +86,7 @@ jobs:
           test "$(git hash-object ci/verify_pocketpal_local_ai_resilience_v1.py)" = bad04504ff35237025d1d109fa93e0eef5aea8d5
           test "$(git hash-object ci/verify_premium_badge_reentry_continuity_v1.py)" = 5b5fe0c01ca21be10159606733ebc088f66d62c4
           test "$(git hash-object codemagic.yaml)" = e747e010768ac11d300f8b99a0b985df7dea0d45
-          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 25b75c8dcd3eea5e329dae74e905ce26e4c3abd4
+          test "$(git hash-object docs/DIAGNOSTICO_OPERACION_OFFLINE_20261220.md)" = 89d8e7b5706654ff47a20dfeb678daa92dca22cf
           test "$(git hash-object ci/patch_final_sim_full_capacity_stop_tp_v1.py)" = 67ae0cf0babb743114b5a230961a45a9f52d64d2
           test "$(git hash-object ci/approved_premium_header_contract.py)" = bff672c18ebbc37df90e3065754a6865af3bed2b
           test "$(git hash-object ci/patch_wxdg_runtime_health.py)" = 092eecc86ce8f7a1c290b29e599a9a18fc6f4a50
@@ -367,11 +367,11 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealAppliedLearningCertifiedClosePipelineTest.kt)" = e388425034c0d3fd0f2b67edefe7bbb34ecd0b9b
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedInitialFallbackReadback.kt)" = b5bc5a22a79cf86383f45bccb5fa02638e05d745
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedConfirmedWideFallbackReadback.kt)" = 5568f5765deb1a035b77b2966a8ea6d87e338346
-          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollector.kt)" = 90592bc8f7c2785e3885076512d8ea9bbd352790
+          test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollector.kt)" = 3782a446a6fd885fb163531e76c25e38d848caaf
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedWeexSignedEvidenceAssembler.kt)" = a9efd8f57280ffb481e37f7df96c754111e873e6
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/PositionWideRatchetProtectionPolicy.kt)" = f5b3e29ce13def6859935b27b59d72fbbaede273
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/PositionWideRatchetProtectionPolicyTest.kt)" = 70feb54969efdc92870c783bede3f4d4cc073f6b
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollectorTest.kt)" = 3635e7c1c0e51da3ca77f7f3cd31724ac95e4434
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedProtectionPairReadOnlyCollectorTest.kt)" = a936ebfc149f0746f069446ba0dbfde9b5eb57aa
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedPositionLedgerReadOnlyCollector.kt)" = b0c4501300ea2062b03734cbc826c1f3536cb198
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealCombinedSignedLedgerStudyPolicy.kt)" = b5d9bc9ec58ea109fc581d5a5894b722876df1b2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealCombinedSignedLedgerStudyPolicyTest.kt)" = 486f075e1ffd1a4a69324ba41fceda9960da7f72

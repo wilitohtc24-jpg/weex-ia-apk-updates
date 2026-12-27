@@ -28,6 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'printf "EXACT_CANDIDATE_FAILED line=%s\n" "$LINENO"' ERR
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git hash-object ci/test_final_sim_selected_pending_monitor_v1.py)" = "348598ca74cd892d6213e4ee6b2e5f4c13e9b57c"
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealChartSignedProtectionPolicy.kt)" = "0f84cf1c895feed36939129be0e158bde8273d58"
@@ -81,7 +82,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "002e07e8f60946ef62e4083d5607fddf96e9"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "002e07e8f60946ef62e4083d5607fddf87fd96e9"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6

@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 5245179d2b7e49980bada8618a3211a4c7bb5124
+      SOURCE_SHA: 7ca687d27dd43b1f6e474c9a3495f804e83a6487
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 5245179d2b7e49980bada8618a3211a4c7bb5124
+          ref: 7ca687d27dd43b1f6e474c9a3495f804e83a6487
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -81,7 +81,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "9ea99a93003f7b2fd1e48363c73652c4d40a57f4"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "78ced66d4d39ff3b2ab19eeec74950d047df66fc"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
@@ -160,6 +160,9 @@ jobs:
           test "$(git hash-object ci/patch_real_protection_reconciliation_v1.py)" = "d9b8b001fb56bee938af6425153fcbe2009d001d"
           test "$(git hash-object ci/verify_real_protection_reconciliation_v1.py)" = "11f0fbe1846e5da6652f943d78a76477096fa249"
           test "$(git hash-object ci/test_real_protection_reconciliation_retention_compat_v1.py)" = "b7c351558dcab67487e473b38610ccfa125085d2"
+          test "$(git hash-object ci/patch_final_sim_leverage_search_rotation_v1.py)" = "c4d19209f7037005d4f98413673789879a60491a"
+          test "$(git hash-object ci/verify_final_sim_leverage_search_rotation_v1.py)" = "1056c498a6f3f02b3d29b7675cea5fc0edf307e8"
+          test "$(git hash-object ci/test_sim_leverage_rotation_receipt_compat_v1.py)" = "351baa10163d43b217ab1c852e4ecd4c66cacdf5"
           test "$(git hash-object ci/verify_sim_pending_durable_restore_v1.py)" = "6fc2f01603f97cbc3531fd78ace02803237b13d1"
           test "$(git hash-object ci/verify_real_promoted_multistrategy_v1.py)" = "55b4aefa4bfeab5cf01b2a03d8ee09f31875c200"
           test "$(git hash-object ci/patch_pending_entry_iterative_reachability_v1.py)" = "f362d2d04e740a5288b4729e097755395576e8da"
@@ -525,6 +528,15 @@ jobs:
             exit 1
           fi
           echo 'REAL_PROTECTION_RETENTION_SOURCE_PASS'
+      - name: Verify SIM leverage rotation receipt compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! python3 ci/test_sim_leverage_rotation_receipt_compat_v1.py > "$RUNNER_TEMP/weex-sim-rotation-receipt-check.log" 2>&1; then
+            echo 'SIM_LEVERAGE_ROTATION_RECEIPT_SOURCE_FAIL'
+            exit 1
+          fi
+          echo 'SIM_LEVERAGE_ROTATION_RECEIPT_SOURCE_PASS'
       - name: Prepare pinned SDK and toolchain
         shell: bash
         run: |

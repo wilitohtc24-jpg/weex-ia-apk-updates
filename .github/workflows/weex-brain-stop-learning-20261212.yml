@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 9af2f40a18c442b9dd88fac68cd0dd81e7300f67
+      SOURCE_SHA: 1a4d8e67f8e8f4d011ab7e72f09fdb1e5fc47298
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 9af2f40a18c442b9dd88fac68cd0dd81e7300f67
+          ref: 1a4d8e67f8e8f4d011ab7e72f09fdb1e5fc47298
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -81,7 +81,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "2290e74507b91af59968e83dacb215ba44d90efd"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "ded66c5bc924e872322f0e973453459ee3019c6a"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
@@ -152,6 +152,9 @@ jobs:
           test "$(git hash-object ci/test_sim_pending_durable_semantic_v1.py)" = "4a7a459a160336fefccd5c1a2abe76e9e6159c59"
           test "$(git hash-object ci/patch_simulation_backpressure.py)" = "588fc04978a95412ef556d7d98af59f02f4d205b"
           test "$(git hash-object ci/test_simulation_backpressure_modern_boundary_v2.py)" = "3a6fe4fe50389bfef3191c213c8701c9c1b49d65"
+          test "$(git hash-object ci/patch_no_market_transient_recovery_impl_v1.py)" = "d9c160a0a090c08534383e0bf9ff4ceb4d389852"
+          test "$(git hash-object ci/verify_no_market_transient_recovery_v1.py)" = "789729d46c390e322546a8f148931855d16d30af"
+          test "$(git hash-object ci/test_no_market_transient_modern_sim_real_v3.py)" = "47c263655f8f9548e47452cc9d3d54d7ab00725f"
           test "$(git hash-object ci/verify_sim_pending_durable_restore_v1.py)" = "6fc2f01603f97cbc3531fd78ace02803237b13d1"
           test "$(git hash-object ci/verify_real_promoted_multistrategy_v1.py)" = "55b4aefa4bfeab5cf01b2a03d8ee09f31875c200"
           test "$(git hash-object ci/patch_pending_entry_iterative_reachability_v1.py)" = "f362d2d04e740a5288b4729e097755395576e8da"

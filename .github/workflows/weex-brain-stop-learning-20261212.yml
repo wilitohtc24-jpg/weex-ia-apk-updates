@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: ed5437f1b9a5d15cd0fd8e0baa9ecc65d175061c
+      SOURCE_SHA: 420db672fa0903941cb2601472e2ea3585a31d0d
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: ed5437f1b9a5d15cd0fd8e0baa9ecc65d175061c
+          ref: 420db672fa0903941cb2601472e2ea3585a31d0d
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -30,7 +30,9 @@ jobs:
           set -euo pipefail
           trap 'printf "EXACT_CANDIDATE_FAILED line=%s\n" "$LINENO"' ERR
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object ci/test_final_sim_selected_pending_monitor_v1.py)" = "348598ca74cd892d6213e4ee6b2e5f4c13e9b57c"
+          test "$(git hash-object ci/test_final_sim_selected_pending_monitor_v1.py)" = "85bb5de998c0525eaa487a27175761ed1dffdc21"
+          test "$(git hash-object ci/patch_owner_exit_continuity_v1.py)" = "f0e85911a5edbbfbe2e082cb4119b900f52f31c3"
+          test "$(git hash-object ci/test_owner_sim_priority_receipt_compat_v1.py)" = "b82e50ef4e9397668a767165b3e03ea4549a8c5c"
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealChartSignedProtectionPolicy.kt)" = "0f84cf1c895feed36939129be0e158bde8273d58"
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealPendingEntryCoordinator.kt)" = "062d4b5958a4d70cfb5ef78a9f493a7794fddc03"
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/RealTerminalMakerTrace.kt)" = "ca1ffc8677b9c3281c761a83276e589d13a8b2b6"
@@ -41,7 +43,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealChartSignedProtectionPolicyTest.kt)" = "3a81c1dbcfa1a580e152292706c5b1383cebb2e1"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/SimPendingThesisContinuityPolicyTest.kt)" = "e05f0d3afd689acb57acf19d9931a1d60ee86c77"
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/RealPendingProtectionRetentionPolicyTest.kt)" = "f4f2f73ba71b01569eedc08b5843fe6f7f3d3dd9"
-          test "$(git hash-object ci/patch_final_sim_selected_pending_monitor_v1.py)" = "34194444e7556b298b9d53cb9c50551e14c386e6"
+          test "$(git hash-object ci/patch_final_sim_selected_pending_monitor_v1.py)" = "9368838ebdb6f6e7bb18544ec995d40b81053335"
           test "$(git hash-object ci/verify_real_chart_signed_protection_v1.py)" = "76cd4c0f6b386a08228c08bf83f4542311165309"
           test "$(git hash-object ci/verify_real_certified_context_review_v1.py)" = "7f5c5da4d2fb100240f5c4043985eababcc3e00e"
           test "$(git hash-object ci/bitrise_release.sh)" = "b4cb9b763ab25bfa8ccf31773ccbcda11112c490"
@@ -82,7 +84,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "6611d915dccd991aae7295843887f15d2e8833fd"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "c79c58b90a2b44b88f89cdc02c9d9e590ebb3824"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
@@ -551,6 +553,20 @@ jobs:
             exit 1
           fi
           echo "SIM_PENDING_VISIBILITY_OWNER_COMPAT_PASS"
+      - name: Verify SIM selected and priority receipt late stages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! python3 ci/test_final_sim_selected_pending_monitor_v1.py > "$RUNNER_TEMP/weex-sim-selected-receipt-check.log" 2>&1; then
+            echo "SIM_SELECTED_PENDING_CONCURRENT_OWNER_COMPAT_FAIL"
+            exit 1
+          fi
+          echo "SIM_SELECTED_PENDING_CONCURRENT_OWNER_COMPAT_PASS"
+          if ! python3 ci/test_owner_sim_priority_receipt_compat_v1.py > "$RUNNER_TEMP/weex-sim-owner-priority-receipt-check.log" 2>&1; then
+            echo "OWNER_SIM_PRIORITY_RECEIPT_COMPAT_FAIL"
+            exit 1
+          fi
+          echo "OWNER_SIM_PRIORITY_RECEIPT_COMPAT_PASS"
       - name: Prepare pinned SDK and toolchain
         shell: bash
         run: |

@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 420db672fa0903941cb2601472e2ea3585a31d0d
+      SOURCE_SHA: 8c5d821e0de9bf337e8001d2e8653474b8b10ffe
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 420db672fa0903941cb2601472e2ea3585a31d0d
+          ref: 8c5d821e0de9bf337e8001d2e8653474b8b10ffe
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -84,7 +84,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "c79c58b90a2b44b88f89cdc02c9d9e590ebb3824"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "e60b0ec5cc832d17cbf2c9fcd58e206b4ed25f5c"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
@@ -119,7 +119,7 @@ jobs:
           test "$(git hash-object ci/patch_final_real_sweep_round_visible_v1.py)" = 01ec4b66473e93ac38c4f88317023143ded0164c
           test "$(git hash-object ci/verify_final_real_sweep_round_visible_v1.py)" = 8c3283d1826ecb617ee705b5fc7a90cbfe44f8e5
           test "$(git hash-object ci/sim_pending_context_source_proof_v1.py)" = 347eeb6a07772316389d581aafe0c06cf3eb0d47
-          test "$(git hash-object ci/verify_sim_pending_priority_fast_sweep_v1.py)" = "ed2b0ac67a003b07e5c08570b5719222e3548f76"
+          test "$(git hash-object ci/verify_sim_pending_priority_fast_sweep_v1.py)" = "313daf71791178459b0ee531503661fc4c2d2c53"
           test "$(git hash-object ci/verify_final_sim_pending_wait_no_fill_v1.py)" = cf49eaeec71b31fed72c37d3c63b731af3aa42d1
           test "$(git hash-object ci/verify_sim_pending_current_touch_v1.py)" = a74a23b37a21efe70f44a40338509579beecbbb9
           test "$(git hash-object ci/real_entry_context_source_proof_v1.py)" = 9cdb49e2201df7af180db4712e797d8bd2078703
@@ -489,7 +489,7 @@ jobs:
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveFollowupTest.kt)" = 5503e90ba0e349427c83cb67b0cbb383c340600a
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicy.kt)" = d5bbc6ab28d65164bcb3e40350b9757bfddff426
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpProspectiveMetricsPolicyTest.kt)" = b13843f143523a4ab80e2b6cf1c5c1c46ce71634
-          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 4182403e26fbc93117b6ba0aab87b39dc2b32e38
+          test "$(git hash-object ci/preflight_full_presigning_source_v1.py)" = 6ad204b17edb629e3a93c56d028169cfb5afd7a9
           test "$(git hash-object ci/apply_release_patches_canonical.py)" = "87fdbb3a51f374d347a280a82c8fa6e0e4b4a23b"
           test "$(git hash-object ci/final_strategy_parity_tail.py)" = "cf870440b774432fe15e58f88f123dd31c0cca7a"
           test "$(git hash-object ci/verify_real_balance_shadow_display_v1.py)" = f692cc43511d4183ad445aa1d38cc6d4d6b49f2d
@@ -700,6 +700,13 @@ jobs:
           for code in sorted(set(int(x) for x in re.findall(r"SIM_PENDING_RECHECK_CODE=(\d+)",context))):
               if 1<=code<=24:
                   print("SIM_PENDING_RECHECK_CODE="+str(code))
+          # Bounded SIM priority proof line/ordinal only; no private strings.
+          for line,ordinal in list(dict.fromkeys(re.findall(r"SIM_FAST_SWEEP_FAILURE line=(\d+) ordinal=(\d+)",context)))[:32]:
+              if 1<=int(line)<=1000 and 1<=int(ordinal)<=200:
+                  print("SIM_FAST_SWEEP_FAILURE line="+str(int(line))+" ordinal="+str(int(ordinal)))
+          for count in sorted(set(int(x) for x in re.findall(r"SIM_FAST_SWEEP_CONTEXT_FAILURE count=(\d+)",context))):
+              if 1<=count<=100:
+                  print("SIM_FAST_SWEEP_CONTEXT_FAILURE count="+str(count))
           # The deepest failing nested step takes precedence over wrapper rethrows.
           for step,typ in list(dict.fromkeys(re.findall(r"(?:DEEP_RUNPY_FAILED|FINAL_TAIL_STEP_FAILED|STRATEGY_PARITY_STEP_FAILED|FINAL_RELEASE_STATE_FAILED|FINAL_MASTERIZATION_FAILED) (?:kind=[A-Za-z-]+ )?name=([A-Za-z0-9_]+\.py) type=([A-Za-z0-9_]+)",context)))[:12]:
               if step in known:

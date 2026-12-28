@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      SOURCE_SHA: 1faf7b1f98f09bfda25600acbd5e87f9f55140c8
+      SOURCE_SHA: f9415e9dab103e0d13f413363dfb256783061c9c
       WEEX_ALLOW_DIRECT_PUBLISH: "false"
       WEEX_AUDIT_RUN_ANDROID_JUNIT: "1"
       WEEX_QA_OWNER_INTEGRATION: "1"
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wilitohtc24-jpg/weex-auto-trader-android
-          ref: 1faf7b1f98f09bfda25600acbd5e87f9f55140c8
+          ref: f9415e9dab103e0d13f413363dfb256783061c9c
           token: ${{ secrets.WEEX_SOURCE_RELEASE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 0
@@ -98,7 +98,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/StartupOptionalWorkPolicy.kt)" = f2dc88067681493e1c4883f2792c2dff60ce15d2
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/StartupOptionalWorkPolicyTest.kt)" = 11f9a03878089c731322c8373844075305c6b5f3
           test "$(git hash-object ci/patch_owner_offline_activation_fallback_v1.py)" = 5061e64b5556277f52d9a4dcb072875627d2528e
-          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "2362ccb91a9c13bc20f9f11063f237f10d7c0e1c"
+          test "$(git hash-object CONTINUAR_AQUI_WEEX_IA_TRADER.md)" = "40b5909d8e3e3b0f1c2a86b0033ae3328fbb8a02"
           test "$(git hash-object PLAN_MAESTRO_UNICO_WEEX_IA_TRADER.md)" = b665b3d461683bbf71b44bcecd7a47e230df01e4
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseBridge.kt)" = 40772daf14c535467b0f431f7e7b843e2c720b8f
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/OfflinePremiumLeaseStore.kt)" = 670bdf05f8be1bd18552ea83e93828ec30e18ac6
@@ -517,7 +517,7 @@ jobs:
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpFrozenCampaignJournal.kt)" = 03aca57ea5dfb92dbdc4928327a1a99dbaa32174
           test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/ScalpFrozenCampaignPolicyTest.kt)" = 34e064356210a0ecc8d6b2165c01adfc5cd0c5ad
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ScalpFrozenCampaignPolicy.kt)" = 45dd5cc7c15eb006d90b19a3c15ccbea6731c360
-          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WalkForwardChronologicalExecutionTest.kt)" = 866ceb8f9d4b4c8b90459bdefaa5f0f42c4a5646
+          test "$(git hash-object app/src/test/java/com/wilito/weexautotrader/WalkForwardChronologicalExecutionTest.kt)" = 72c970f85f42cf264237e181d8e38bbdfda2e0ed
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/WalkForwardValidator.kt)" = f8c8fbf5e38e32fb9897bf23a381254bfd886c18
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ChannelRetestScalpResearch.kt)" = 9cc46c16fd6b8207cbb40bd3f2709ed3cdcfecab
           test "$(git hash-object app/src/main/java/com/wilito/weexautotrader/ChannelRetestScalpNetProposal.kt)" = 847e34722e9b833f02725c6bc079b459ce9437ea

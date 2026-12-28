@@ -818,6 +818,16 @@ jobs:
           ):
               m=re.search(pattern,data)
               if m: print(name+"="+str(min(int(m.group(1)),10000)))
+          # Failed JUnit identity: digest of the validated class/method label only.
+          # Never emit assertion text, stack traces, private paths or test names.
+          import hashlib
+          junit_labels=[]
+          for match in re.finditer(r"^AUDIT_JUNIT_FAILED ([A-Za-z0-9_.$-]{1,200}) • ",data,re.M):
+              label=match.group(1)
+              digest=hashlib.sha256(label.encode("utf-8")).hexdigest()[:20]
+              if digest not in junit_labels: junit_labels.append(digest)
+          for digest in junit_labels[:20]:
+              print("JUNIT_CASE_DIGEST="+digest)
           # All compiler diagnostics, only enum + digest + bounded coordinates, no raw text.
           coord_pattern=r"^WEEX_AUDIT_KOTLIN_COORD FILE=(\d{1,2}) HASH=([a-f0-9]{12}) LINE=(\d{1,6}) COL=(\d{1,5}) KIND=(\d{1,2}) RAW=(\d{1,6})$"
           for coord in list(dict.fromkeys(re.findall(coord_pattern,data,re.M)))[:40]:

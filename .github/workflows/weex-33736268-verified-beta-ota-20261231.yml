@@ -1,0 +1,129 @@
+name: WEEX 33736268 conditional owner-authorized public SIM DEMO beta OTA
+on:
+  push:
+    branches: [release/weex-33736268-verified-beta-ota-20261231]
+    paths: [.github/workflows/weex-33736268-verified-beta-ota-20261231.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: weex-33736268-verified-beta-promotion
+  cancel-in-progress: false
+jobs:
+  promote-only-after-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: wilitohtc24-jpg/weex-ia-apk-updates
+      RUN_ID: "53072550754"
+      JOB_ID: "164343185086"
+      AUDIT_SHA: b86379aa4ddb3f716929bebb7b50b742e3ac4ad3
+      SHA: 496267914521240601ac5b174c6522378f2bc6e2ca621b787528126e168f7c86
+      PRIOR_SHA: e6b3d07c02aa7f47ced4d75833d9a120d0dc76345ada0e664bd6478aaf086158
+      BYTES: "64666453"
+      TAG: v33736268
+    steps:
+      - name: Wait for exact independent audit terminal success
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/weex-promotion
+          cd /tmp/weex-promotion
+          for i in $(seq 1 120); do
+            gh api "repos/$REPO/actions/runs/$RUN_ID" > audit.json
+            status="$(jq -r .status audit.json)"
+            if [ "$status" = completed ]; then break; fi
+            sleep 15
+          done
+          jq -e --arg sha "$AUDIT_SHA" '.head_sha==$sha and .event=="push" and .head_branch=="qa/weex-33736268-signed-ota-audit-20261231" and .status=="completed" and .conclusion=="success"' audit.json >/dev/null
+          gh api "repos/$REPO/actions/jobs/$JOB_ID" > job.json
+          jq -e --argjson run "$RUN_ID" --arg sha "$AUDIT_SHA" '.run_id==$run and .head_sha==$sha and .status=="completed" and .conclusion=="success" and ([.steps[]|select(.name=="Verify saved draft metadata and download exact signed binaries" or .name=="Independently verify original APK signing certificate and manifest" or .name=="Offline Android 35 signed upgrade")|select(.conclusion=="success")]|length)==3' job.json >/dev/null
+          gh api "repos/$REPO/actions/jobs/$JOB_ID/logs" > audit.log
+          python3 - <<'PY'
+          import pathlib,re
+          s=pathlib.Path("audit.log").read_text(errors="replace")
+          ids=re.findall(r"WEEX_DRAFT_RELEASE_ID=(\d+) WEEX_DRAFT_ASSET_ID=(\d+)",s)
+          assert len(set(ids))==1, "audited draft ID missing or ambiguous"
+          assert re.search(r"(?m)^.*WEEX_33736268_SIGNED_INPLACE_UPGRADE_OFFLINE_PASS_NO_OTA_NO_ORDERS\s*$",s), "exact upgrade success marker missing"
+          pathlib.Path("release-id").write_text(ids[0][0])
+          pathlib.Path("asset-id").write_text(ids[0][1])
+          PY
+          echo WEEX_EXACT_OFFLINE_AUDIT_TERMINAL_SUCCESS
+      - name: Revalidate unchanged signed candidate and current OTA before promoting
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-promotion
+          gh api "repos/$REPO/releases/$(cat release-id)" > candidate.json
+          gh api "repos/$REPO/releases/latest" > prior.json
+          python3 - <<'PY'
+          import json,os,pathlib
+          c=json.load(open("candidate.json")); p=json.load(open("prior.json"))
+          assert c["draft"] is True and c["prerelease"] is True
+          assert c["name"]=="WEEX IA Trader 0.4.0 — BETA 33736268 (pendiente de auditoría)"
+          assert os.environ["SHA"] in c["body"] and "WEEX_OTA_RELEASE_APPROVED_V1" not in c["body"]
+          assets=c["assets"]
+          assert len(assets)==1
+          a=assets[0]
+          assert a["id"]==int(pathlib.Path("asset-id").read_text()) and a["state"]=="uploaded"
+          assert a["name"]=="WEEX-IA-Trader-release.apk" and a["size"]==int(os.environ["BYTES"]) and a["digest"]=="sha256:"+os.environ["SHA"]
+          assert p["tag_name"]=="v32338419" and not p["draft"] and not p["prerelease"]
+          old=[a for a in p["assets"] if a["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(old)==1 and old[0]["digest"]=="sha256:"+os.environ["PRIOR_SHA"] and old[0]["size"]==64465425
+          assert "WEEX_OTA_RELEASE_APPROVED_V1" in p["body"]
+          PY
+          gh api "repos/$REPO/releases/assets/$(cat asset-id)" -H "Accept: application/octet-stream" > exact.apk
+          test "$(stat -c %s exact.apk)" = "$BYTES"
+          test "$(sha256sum exact.apk | cut -d ' ' -f 1)" = "$SHA"
+          echo WEEX_SIGNED_DRAFT_REDOWNLOAD_MATCH
+      - name: Promote exact audited draft as owner-authorized public test beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-promotion
+          gh api "repos/$REPO/releases/latest" | jq -e '.tag_name=="v32338419" and .draft==false and .prerelease==false' >/dev/null
+          cat > notes.txt <<'NOTES'
+          WEEX_OTA_RELEASE_APPROVED_V1
+          WEEX_OTA_PUBLIC_TEST_BETA_V1
+          WEEX_OWNER_AUTHORIZED_VOLUNTARY_BETA_20261231_V1
+
+          BETA pública voluntaria, únicamente para pruebas SIM/DEMO. El propietario autorizó ofrecer esta APK mediante ACTUALIZAR.
+          No es certificación funcional ni versión definitiva: 0/91 requisitos aceptados en la matriz; la protección REAL, aprendizaje REAL, scalping y comportamiento completo del dispositivo no están validados. No garantiza rentabilidad, protección ni ejecución REAL.
+          No utilizar fondos reales para probar. Detén el motor, selecciona SIM y comprueba directamente en WEEX que no existen posiciones ni órdenes REAL abiertas antes de actualizar. Instala sobre la APK anterior, sin desinstalar ni borrar datos. Android exige confirmar la instalación.
+          La prueba Android 35 aislada comprobó actualización sobre la versión OTA anterior, conservación de la identidad de instalación y arranque offline; no prueba conservación de todos los datos poblados ni funcionamiento con fondos reales.
+
+          VersionName de manifest: 0.4.0
+          VersionCode: 33736268
+          SHA-256: 496267914521240601ac5b174c6522378f2bc6e2ca621b787528126e168f7c86
+          Bytes: 64666453
+          Firmante original SHA-256: 5d0698ff9d09d7928944d01260d30b277ca4d20bd52c6cc583147b436b6c22e6
+          Package: com.wilito.weexautotrader
+          QA fuente Android: recibos Colab aportados por el propietario, cinco controles aprobados; no equivale a aceptación funcional.
+          Auditoría independiente: https://github.com/wilitohtc24-jpg/weex-ia-apk-updates/actions/runs/53072550754
+          El marcador OTA autoriza distribución beta, no certifica la matriz de aceptación.
+          NOTES
+          jq -n --arg tag "$TAG" --rawfile body notes.txt '{tag_name:$tag,target_commitish:"cd51e6f52cfc9504a80e99fcc6a970e881aa6687",name:"WEEX IA Trader 0.4.0 — BETA de prueba (33736268, SIM/DEMO)",body:$body,draft:false,prerelease:false,make_latest:"true"}' > patch.json
+          gh api --method PATCH "repos/$REPO/releases/$(cat release-id)" --input patch.json > release.json
+          jq -e --arg tag "$TAG" '.tag_name==$tag and .draft==false and .prerelease==false and .published_at!=null' release.json >/dev/null
+      - name: Verify actual latest catalog and exact asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/weex-promotion
+          for i in $(seq 1 12); do
+            gh api "repos/$REPO/releases/latest" > latest.json
+            if jq -e --arg tag "$TAG" '.tag_name==$tag' latest.json >/dev/null; then break; fi
+            sleep 5
+          done
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open("latest.json"))
+          assert r["tag_name"]==os.environ["TAG"] and not r["draft"] and not r["prerelease"] and r["published_at"]
+          assert "WEEX_OTA_RELEASE_APPROVED_V1" in r["body"] and "WEEX_OTA_PUBLIC_TEST_BETA_V1" in r["body"] and os.environ["SHA"] in r["body"]
+          a=[x for x in r["assets"] if x["name"]=="WEEX-IA-Trader-release.apk"]
+          assert len(a)==1 and a[0]["state"]=="uploaded" and a[0]["digest"]=="sha256:"+os.environ["SHA"] and a[0]["size"]==int(os.environ["BYTES"])
+          assert a[0]["browser_download_url"]=="https://github.com/"+os.environ["REPO"]+"/releases/download/"+os.environ["TAG"]+"/WEEX-IA-Trader-release.apk"
+          print("WEEX_33736268_PUBLIC_BETA_OTA_LATEST_VERIFIED")
+          print(r["html_url"])
+          PY

@@ -39,13 +39,13 @@ jobs:
           jq -e --arg sha "$AUDIT_SHA" '.head_sha==$sha and .event=="push" and .head_branch=="qa/weex-33736268-signed-ota-audit-20261231" and .status=="completed" and .conclusion=="success"' audit.json >/dev/null
           gh api "repos/$REPO/actions/jobs/$JOB_ID" > job.json
           jq -e --argjson run "$RUN_ID" --arg sha "$AUDIT_SHA" '.run_id==$run and .head_sha==$sha and .status=="completed" and .conclusion=="success" and ([.steps[]|select(.name=="Verify saved draft metadata and download exact signed binaries" or .name=="Independently verify original APK signing certificate and manifest" or .name=="Offline Android 35 signed upgrade")|select(.conclusion=="success")]|length)==3' job.json >/dev/null
-          gh api "repos/$REPO/actions/jobs/$JOB_ID/logs" > audit.log
+          gh api --allow-escape-sequences "repos/$REPO/actions/jobs/$JOB_ID/logs" > audit.log
           python3 - <<'PY'
           import pathlib,re
           s=pathlib.Path("audit.log").read_text(errors="replace")
           ids=re.findall(r"WEEX_DRAFT_RELEASE_ID=(\d+) WEEX_DRAFT_ASSET_ID=(\d+)",s)
-          assert len(set(ids))==1, "audited draft ID missing or ambiguous"
-          assert re.search(r"(?m)^.*WEEX_33736268_SIGNED_INPLACE_UPGRADE_OFFLINE_PASS_NO_OTA_NO_ORDERS\s*$",s), "exact upgrade success marker missing"
+          assert set(ids)=={("506030482","981273424")}, "audited draft ID missing or ambiguous"
+          assert re.search(r"(?m)^[0-9T:.Z+-]+ WEEX_33736268_SIGNED_INPLACE_UPGRADE_OFFLINE_PASS_NO_OTA_NO_ORDERS\s*$",s), "exact upgrade success marker missing"
           pathlib.Path("release-id").write_text(ids[0][0])
           pathlib.Path("asset-id").write_text(ids[0][1])
           PY
